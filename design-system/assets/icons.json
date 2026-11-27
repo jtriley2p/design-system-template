@@ -1,0 +1,14 @@
+{
+  "set": "lucide",
+  "icons": {
+    "info": "info",
+    "warning": "triangle-exclamation-point",
+    "error": "circle-x",
+    "close": "x",
+    "left": "chevron-left",
+    "right": "chevron-right",
+    "search": "search",
+    "send": "send",
+    "clock": "clock"
+  }
+}

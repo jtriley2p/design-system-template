@@ -1,0 +1,30 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{color.neutral.950}", "$description": "page background" },
+      "surface": { "$value": "{color.neutral.900}", "$description": "cards, panels, inputs" },
+      "muted": { "$value": "{color.neutral.800}", "$description": "subtle fills, hover states" }
+    },
+    "text": {
+      "default": { "$value": "{color.neutral.50}" },
+      "muted": { "$value": "{color.neutral.400}" },
+      "on-warning": { "$value": "{color.neutral.950}", "$description": "text on warning fills" }
+    },
+    "border": {
+      "default": { "$value": "{color.neutral.800}" },
+      "strong": { "$value": "{color.neutral.600}" }
+    },
+    "accent": {
+      "default": { "$value": "{color.brand.500}" },
+      "hover": { "$value": "{color.brand.400}" },
+      "subtle": { "$value": "{color.brand.950}" }
+    },
+    "status": {
+      "danger": { "$value": "{color.red.500}" },
+      "success": { "$value": "{color.green.500}" },
+      "warning": { "$value": "{color.amber.500}" }
+    },
+    "shadow": { "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.5 } }
+  }
+}

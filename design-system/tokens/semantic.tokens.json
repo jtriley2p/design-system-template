@@ -1,0 +1,133 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{color.neutral.50}", "$description": "page background" },
+      "surface": { "$value": "{color.white}", "$description": "cards, panels, inputs" },
+      "muted": { "$value": "{color.neutral.100}", "$description": "subtle fills, hover states" }
+    },
+    "text": {
+      "default": { "$value": "{color.neutral.900}" },
+      "muted": { "$value": "{color.neutral.600}" },
+      "on-accent": { "$value": "{color.white}", "$description": "text on accent & danger fills" },
+      "on-warning": { "$value": "{color.white}", "$description": "text on warning fills" }
+    },
+    "border": {
+      "default": { "$value": "{color.neutral.200}" },
+      "strong": { "$value": "{color.neutral.400}" }
+    },
+    "accent": {
+      "default": { "$value": "{color.brand.600}" },
+      "hover": { "$value": "{color.brand.700}" },
+      "subtle": { "$value": "{color.brand.100}" }
+    },
+    "status": {
+      "danger": { "$value": "{color.red.700}" },
+      "success": { "$value": "{color.green.700}" },
+      "warning": { "$value": "{color.amber.700}" }
+    },
+    "shadow": { "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.12 } }
+  },
+  "text": {
+    "$type": "typography",
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.3xl}",
+        "lineHeight": "{font.leading.tight}",
+        "letterSpacing": "{font.tracking.tight}"
+      }
+    },
+    "heading": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontWeight": "{font.weight.bold}",
+        "fontSize": "{font.size.xl}",
+        "lineHeight": "{font.leading.tight}",
+        "letterSpacing": "{font.tracking.tight}"
+      }
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.md}",
+        "lineHeight": "{font.leading.normal}",
+        "letterSpacing": "{font.tracking.normal}"
+      }
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "{font.size.sm}",
+        "lineHeight": "{font.leading.tight}",
+        "letterSpacing": "{font.tracking.normal}"
+      }
+    },
+    "code": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.sm}",
+        "lineHeight": "{font.leading.normal}",
+        "letterSpacing": "{font.tracking.normal}"
+      }
+    }
+  },
+  "border": {
+    "$type": "border",
+    "default": {
+      "$value": { "color": "{color.border.default}", "width": { "value": 1, "unit": "px" }, "style": "solid" }
+    },
+    "strong": {
+      "$value": { "color": "{color.border.strong}", "width": { "value": 1, "unit": "px" }, "style": "solid" }
+    },
+    "focus": {
+      "$value": { "color": "{color.accent.default}", "width": { "value": 2, "unit": "px" }, "style": "solid" }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "sm": {
+      "$value": {
+        "color": "{color.shadow}",
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 1, "unit": "px" },
+        "blur": { "value": 2, "unit": "px" },
+        "spread": { "value": 0, "unit": "px" }
+      }
+    },
+    "md": {
+      "$value": {
+        "color": "{color.shadow}",
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 4, "unit": "px" },
+        "blur": { "value": 12, "unit": "px" },
+        "spread": { "value": -2, "unit": "px" }
+      }
+    },
+    "lg": {
+      "$value": {
+        "color": "{color.shadow}",
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 12, "unit": "px" },
+        "blur": { "value": 32, "unit": "px" },
+        "spread": { "value": -4, "unit": "px" }
+      }
+    }
+  },
+  "motion": {
+    "transition": {
+      "$type": "transition",
+      "default": {
+        "$value": {
+          "duration": "{motion.duration.base}",
+          "delay": { "value": 0, "unit": "ms" },
+          "timingFunction": "{motion.easing.standard}"
+        }
+      }
+    }
+  }
+}

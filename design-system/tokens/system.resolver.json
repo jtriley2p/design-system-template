@@ -1,0 +1,23 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "design system",
+  "version": "2025.10",
+  "sets": {
+    "primitive": { "sources": [{ "$ref": "primitive.tokens.json" }] },
+    "semantic": { "sources": [{ "$ref": "semantic.tokens.json" }] }
+  },
+  "modifiers": {
+    "theme": {
+      "contexts": {
+        "light": [],
+        "dark": [{ "$ref": "dark.tokens.json" }]
+      },
+      "default": "dark"
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/primitive" },
+    { "$ref": "#/sets/semantic" },
+    { "$ref": "#/modifiers/theme" }
+  ]
+}
