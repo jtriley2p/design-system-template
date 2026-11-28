@@ -1,7 +1,7 @@
 // dtcg 2025.10 (format + color + resolver). pure: parsed files in, flat resolved tokens out.
 // no fs, so it runs in bun & the browser.
 
-export type ErrCode = "json" | "resolver" | "input" | "ref" | "cycle" | "group" | "type" | "value" | "contract" | "icon" | "internal"
+export type ErrCode = "json" | "resolver" | "input" | "ref" | "cycle" | "group" | "type" | "value" | "contract" | "icon" | "gen" | "internal"
 export type Err = { code: ErrCode; at: string; msg: string }
 export type Token = {
   name: string
@@ -94,12 +94,15 @@ export const CSS: Record<string, Css> = {
   },
 }
 
-/** css custom properties: token a.b.c → --a-b-c. typography is a `font` shorthand plus --a-b-c-letter-spacing. */
+/** token a.b.c → --a-b-c */
+export const varName = (t: Token) => `--${t.path.filter(p => p !== "$root").join("-").replace(/[^\w-]/g, "-")}`
+
+/** css custom properties, named by varName. typography is a `font` shorthand plus --a-b-c-letter-spacing. */
 export function cssVars(tokens: Token[]): [name: string, value: string][] {
   const out: [string, string][] = []
   for (const t of tokens) {
     if (!t.css) continue
-    const name = `--${t.path.filter(p => p !== "$root").join("-").replace(/[^\w-]/g, "-")}`
+    const name = varName(t)
     out.push([name, t.css])
     const spacing = t.type === "typography" && dimension(t.value?.letterSpacing)
     if (spacing) out.push([`${name}-letter-spacing`, spacing])
@@ -113,6 +116,10 @@ export function contract(css: string, vars: [string, string][], at: string): Err
   const need = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map(m => m[1]!))
   return [...need].filter(n => !n.startsWith("--_") && !have.has(n)).map(n => ({ code: "contract", at, msg: `no token resolves to ${n}` }))
 }
+
+/** icon roles the components in a file use that no icon resolves to */
+export const iconContract = (roles: readonly string[], icons: Record<string, unknown>, at: string): Err[] =>
+  roles.filter(r => !icons[r]).map(r => ({ code: "contract", at, msg: `no icon resolves to ${r}` }))
 
 // --- parse -----------------------------------------------------------------
 

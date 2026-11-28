@@ -1,0 +1,32 @@
+/* reset & shared surfaces for the ui- classes; sorts first in styles.css.
+   every rule sits in @layer ui, so a consumer's unlayered css always wins.
+   reads token vars only (token a.b.c is --a-b-c); `--_x` are a rule's own locals. */
+@layer ui {
+  :where([class^="ui-"], [class*=" ui-"]) {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  :where([class^="ui-"], [class*=" ui-"]):focus-visible {
+    outline: var(--border-focus);
+    outline-offset: 2px;
+  }
+  [class*="ui-"]:disabled {
+    cursor: not-allowed;
+  }
+  .ui-root {
+    background: var(--color-bg-canvas);
+    color: var(--color-text-default);
+    font: var(--text-body);
+    letter-spacing: var(--text-body-letter-spacing);
+  }
+  .ui-card,
+  .ui-cal,
+  .ui-menu {
+    background: var(--color-bg-surface);
+    border: var(--border-default);
+    border-radius: var(--radius-lg);
+  }
+  .ui-icon {
+    flex: none;
+  }
+}

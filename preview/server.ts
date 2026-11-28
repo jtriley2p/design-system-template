@@ -1,8 +1,10 @@
 // serves the preview & pushes design-system/ file contents (+ the components' css & the resolved icons) over sse on every change.
-// the css goes over sse rather than through the bundler so it hot-swaps into the shadow roots.
+// the css goes over sse rather than through the bundler so it hot-swaps into the shadow roots. the components' tsx is in
+// the page's import graph, so the bundler hot-reloads that.
 import { watch } from "node:fs"
+import { join } from "node:path"
 import index from "./index.html"
-import { COMPONENTS, DIR, readCss, readFiles } from "./files"
+import { DIR, LIB, OWN, readCss, readFiles, ROOT } from "./files"
 import { readIcons } from "./icons"
 
 type Client = ReadableStreamDefaultController<Uint8Array>
@@ -26,9 +28,10 @@ const broadcast = () => {
 
 try {
   watch(DIR, { recursive: true }, broadcast)
-  watch(import.meta.dir, (_, file) => file === COMPONENTS && broadcast())
+  watch(join(ROOT, OWN), broadcast)
+  watch(join(ROOT, LIB), (_, file) => file?.endsWith(".css") && broadcast())
 } catch (e) {
-  console.error(`can't watch ${DIR}: ${e}`)
+  console.error(`can't watch for changes: ${e}`)
 }
 
 try {

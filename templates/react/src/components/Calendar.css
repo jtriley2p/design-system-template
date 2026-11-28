@@ -1,0 +1,149 @@
+@layer ui {
+  .ui-cal {
+    padding: var(--space-3);
+  }
+  .ui-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+    padding-left: var(--space-1);
+    font: var(--text-label);
+  }
+  .ui-month {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .ui-dow {
+    padding: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    text-align: center;
+  }
+  .ui-dow-today {
+    color: var(--color-accent-default);
+    font-weight: var(--font-weight-bold);
+  }
+  .ui-day {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-height: 4.5rem;
+    padding: var(--space-1);
+    border: 0;
+    border-top: var(--border-default);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ui-day:hover:not(:disabled) {
+    background: var(--color-bg-muted);
+  }
+  .ui-day[aria-pressed="true"] {
+    background: var(--color-accent-subtle);
+  }
+  .ui-day-out {
+    opacity: 0.4;
+  }
+  .ui-day-n {
+    display: grid;
+    place-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+  }
+  .ui-day-today .ui-day-n {
+    background: var(--color-accent-default);
+    color: var(--color-text-on-accent);
+  }
+  .ui-ev,
+  .ui-block {
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-subtle);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .ui-ev {
+    padding: 0 var(--space-1);
+  }
+  .ui-day[aria-pressed="true"] .ui-ev {
+    background: var(--color-bg-surface);
+  }
+  .ui-cal-compact .ui-day,
+  .ui-strip .ui-day {
+    justify-items: center;
+    min-height: 2.5rem;
+    border: 0;
+    border-radius: var(--radius-md);
+  }
+  .ui-pip {
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent-default);
+  }
+  .ui-timegrid {
+    --_h: 2.25rem;
+    display: grid;
+    grid-template-columns: 3rem repeat(var(--_n), minmax(0, 1fr));
+  }
+  .ui-timegrid .ui-dow {
+    padding-bottom: var(--space-3);
+  }
+  .ui-hours span {
+    display: block;
+    height: var(--_h);
+    margin-top: -0.5em;
+    margin-bottom: 0.5em;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+  }
+  .ui-daycol {
+    position: relative;
+    height: calc(var(--_h) * var(--_hours));
+    border-left: var(--border-default);
+    background: linear-gradient(var(--color-border-default) 1px, transparent 1px) 0 0 / 100% var(--_h);
+  }
+  .ui-block {
+    position: absolute;
+    inset-inline: 2px;
+    display: grid;
+    align-content: start;
+    padding: 2px var(--space-1);
+    border-left: 3px solid var(--color-accent-default);
+  }
+  .ui-block span {
+    color: var(--color-text-muted);
+  }
+  .ui-strip {
+    display: grid;
+    grid-template-columns: repeat(var(--_n), minmax(0, 1fr));
+    padding-bottom: var(--space-2);
+    border-bottom: var(--border-default);
+  }
+  .ui-agenda {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) 0 0;
+    list-style: none;
+  }
+  .ui-agenda li {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-1);
+    font-size: var(--font-size-sm);
+  }
+  .ui-agenda span,
+  .ui-agenda .ui-agenda-empty {
+    color: var(--color-text-muted);
+  }
+  .ui-agenda span {
+    width: 4.5rem;
+  }
+}

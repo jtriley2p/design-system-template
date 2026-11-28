@@ -1,225 +1,55 @@
-// component primitives for the preview. markup + classes only; every style lives in components.css.
-import { createContext, useContext, useState, type ButtonHTMLAttributes, type CSSProperties, type FC, type ReactNode } from "react"
-import { BarChart, Graph, LineChart } from "./charts"
-import type { Err } from "./dtcg"
+// the react template's components (templates/react/src/components) w sample content. markup only: a component's
+// styles live beside it, the demo layout's in components.css.
+import { useState, type CSSProperties, type FC, type ReactNode } from "react"
+import {
+  Accordion, Agenda, Badge, BarChart, Button, Calendar, Card, Checkbox, Disclosure, Field, Graph, Icon, Input, LineChart, List, Radio, Range, Row, Stack,
+  Table, Tabs, Text, Textarea, TimeGrid, TimeMenu, TimeWheel, Toast, Toggle,
+  type ButtonKind, type CalEvent, type GraphLink, type GraphNode, type Series,
+} from "../templates/react/src/components"
 import type { IconData } from "./icons"
 
-// --- atoms (shared w compositions) ---------------------------------------------------
+// --- temporal sample: one fixed month, so the preview never shifts under you ---------
 
-// roles the components use. design-system/assets/ resolves each to an svg (see icons.ts)
-export const ICONS = ["info", "warning", "error", "close", "left", "right", "search", "send", "clock"] as const
-export const Icons = createContext<Record<string, IconData>>({})
-/** roles the components use that no icon resolves to */
-export const iconContract = (icons: Record<string, IconData>): Err[] =>
-  ICONS.filter(n => !icons[n]).map(n => ({ code: "contract", at: "preview/primitives.tsx", msg: `no icon resolves to ${n}` }))
-
-const Svg = ({ icon }: { icon?: IconData }) => (
-  <svg className="icon" viewBox={icon?.viewBox ?? "0 0 16 16"} width="16" height="16" aria-hidden dangerouslySetInnerHTML={{ __html: icon?.body ?? "" }} />
-)
-export const Icon = ({ name }: { name: (typeof ICONS)[number] }) => <Svg icon={useContext(Icons)[name]} />
-
-type Kind = "primary" | "secondary" | "quiet" | "warning" | "danger"
-export const Btn = ({ kind = "primary", block, ...p }: { kind?: Kind; block?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button className={`btn ${kind}${block ? " wide" : ""}`} {...p} />
-)
-
-export const Field = ({ label, hint, error, children }: { label?: string; hint?: string; error?: string | false; children: ReactNode }) => (
-  <label className={`field${error ? " invalid" : ""}`}>
-    {label && <span>{label}</span>}
-    {children}
-    {(error || hint) && <small>{error || hint}</small>}
-  </label>
-)
-
-type ChoiceProps = { type: "checkbox" | "radio" | "toggle"; label: string; name?: string; checked?: boolean; disabled?: boolean }
-export const Choice = ({ type, label, checked, ...p }: ChoiceProps) => (
-  <label className="check">
-    <input type={type === "toggle" ? "checkbox" : type} className={type === "toggle" ? "toggle" : undefined} role={type === "toggle" ? "switch" : undefined} defaultChecked={checked} {...p} />
-    {label}
-  </label>
-)
-
-export function Range({ value = 60, disabled }: { value?: number; disabled?: boolean }) {
-  const [v, setV] = useState(value)
-  return <input type="range" className="range" value={v} disabled={disabled} onChange={e => setV(+e.target.value)} style={{ "--_p": `${v}%` } as CSSProperties} />
-}
-
-// --- temporal: one fixed sample month, so the preview never shifts under you ---------
-
-const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] // nov 1 2026 is a sunday
-const TODAY = 27
-const WEEK = [22, 23, 24, 25, 26, 27, 28]
-const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
-export const SLOTS = HOURS.flatMap(h => [h, h + 0.5])
-const EVENTS: Record<number, [start: number, hours: number, title: string][]> = {
-  3: [[10, 1, "Kickoff"]],
-  9: [[9, 1, "Standup"], [14, 1, "Interview"]],
-  12: [[11, 2, "Offsite"]],
-  18: [[15, 1, "Retro"]],
-  23: [[9, 1, "Standup"], [13, 1.5, "Design review"]],
-  24: [[10, 2, "Workshop"]],
-  25: [[9, 1, "Standup"], [15, 1, "1:1"]],
-  26: [[11, 1.5, "Lunch & learn"]],
-  27: [[9, 1, "Standup"], [10.5, 1.5, "Roadmap"], [14, 2, "Focus time"]],
-}
-export const clock = (h: number) => `${((Math.floor(h) + 11) % 12) + 1}:${h % 1 ? "30" : "00"} ${h < 12 ? "AM" : "PM"}`
-export const dateLabel = (d: number) => `${DOW[(d - 1) % 7]}, Nov ${d}`
-
-type DayProps = { day: number; onDay: (d: number) => void }
-
-export function Month({ compact, day, onDay }: DayProps & { compact?: boolean }) {
-  return (
-    <div className={`cal${compact ? " compact" : ""}`}>
-      <div className="cal-head">
-        November 2026
-        <span>
-          <button className="icon-btn" aria-label="Previous month"><Icon name="left" /></button>
-          <button className="icon-btn" aria-label="Next month"><Icon name="right" /></button>
-        </span>
-      </div>
-      <div className="month">
-        {DOW.map(d => (
-          <span key={d} className="dow">{compact ? d[0] : d}</span>
-        ))}
-        {Array.from({ length: 35 }, (_, i) => {
-          const d = i + 1, out = d > 30, events = out ? [] : (EVENTS[d] ?? [])
-          return (
-            <button key={d} className={`day${out ? " out" : ""}${d === TODAY ? " today" : ""}`} aria-pressed={d === day} disabled={out} onClick={() => onDay(d)}>
-              <span className="n">{out ? d - 30 : d}</span>
-              {compact ? events.length > 0 && <i className="pip" /> : events.slice(0, 2).map(e => <span key={e[2]} className="ev">{e[2]}</span>)}
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-function TimeGrid({ days }: { days: number[] }) {
-  return (
-    <div className="cal">
-      <div className="timegrid" style={{ "--_n": days.length } as CSSProperties}>
-        <span />
-        {days.map(d => (
-          <span key={d} className={`dow${d === TODAY ? " today" : ""}`}>{DOW[(d - 1) % 7]} {d}</span>
-        ))}
-        <div className="hours">
-          {HOURS.map(h => (
-            <span key={h}>{clock(h).replace(":00", "")}</span>
-          ))}
-        </div>
-        {days.map(d => (
-          <div key={d} className="daycol">
-            {(EVENTS[d] ?? []).map(([start, hours, title]) => (
-              <div key={title} className="block" style={{ top: `calc(var(--_h) * ${start - 8} + 1px)`, height: `calc(var(--_h) * ${hours} - 2px)` }}>
-                <b>{title}</b>
-                <span>{clock(start)}</span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function Agenda({ day, onDay }: DayProps) {
-  const events = EVENTS[day] ?? []
-  return (
-    <div className="cal">
-      <div className="strip">
-        {WEEK.map(d => (
-          <button key={d} className={`day${d === TODAY ? " today" : ""}`} aria-pressed={d === day} onClick={() => onDay(d)}>
-            <span className="dow">{DOW[(d - 1) % 7]![0]}</span>
-            <span className="n">{d}</span>
-          </button>
-        ))}
-      </div>
-      <ul className="agenda">
-        {events.map(([start, , title]) => (
-          <li key={title}><span>{clock(start)}</span>{title}</li>
-        ))}
-        {!events.length && <li className="muted">Nothing scheduled</li>}
-      </ul>
-    </div>
-  )
-}
-
-function TimeMenu() {
-  const [t, setT] = useState(9.5)
-  return (
-    <div className="timepick">
-      <Field label="Start time">
-        <div className="input"><Icon name="clock" />{clock(t)}</div>
-      </Field>
-      <div className="menu" role="listbox" aria-label="Start time">
-        {SLOTS.map(s => (
-          <button key={s} role="option" aria-selected={s === t} onClick={() => setT(s)}>{clock(s)}</button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-const HH = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], MM = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"]
-
-function TimeWheel() {
-  const [h, setH] = useState("9"), [m, setM] = useState("30"), [ap, setAp] = useState("AM")
-  // a window of 5 around the pick; tap a neighbour to roll to it
-  const col = (items: string[], v: string, set: (v: string) => void, label: string) => (
-    <div role="group" aria-label={label}>
-      {(items.length < 5 ? items.map((_, i) => i) : [-2, -1, 0, 1, 2]).map(o => {
-        const item = items.length < 5 ? items[o]! : items[(items.indexOf(v) + o + items.length) % items.length]!
-        return (
-          <button key={o} className={items.length >= 5 && Math.abs(o) === 2 ? "far" : undefined} aria-pressed={item === v} onClick={() => set(item)}>{item}</button>
-        )
-      })}
-    </div>
-  )
-  return (
-    <div className="cal wheel">
-      {col(HH, h, setH, "hour")}
-      <b>:</b>
-      {col(MM, m, setM, "minute")}
-      {col(["AM", "PM"], ap, setAp, "period")}
-    </div>
-  )
-}
+/** a day of november 2026, at an hour of it (10.5 is 10:30) */
+export const at = (day: number, hour = 0) => new Date(2026, 10, day, Math.floor(hour), (hour % 1) * 60)
+export const TODAY = at(27)
+const WEEK = [22, 23, 24, 25, 26, 27, 28].map(d => at(d))
+const SAMPLE: [day: number, start: number, hours: number, title: string][] = [
+  [3, 10, 1, "Kickoff"], [9, 9, 1, "Standup"], [9, 14, 1, "Interview"], [12, 11, 2, "Offsite"], [18, 15, 1, "Retro"],
+  [23, 9, 1, "Standup"], [23, 13, 1.5, "Design review"], [24, 10, 2, "Workshop"], [25, 9, 1, "Standup"], [25, 15, 1, "1:1"],
+  [26, 11, 1.5, "Lunch & learn"], [27, 9, 1, "Standup"], [27, 10.5, 1.5, "Roadmap"], [27, 14, 2, "Focus time"],
+]
+export const EVENTS: CalEvent[] = SAMPLE.map(([day, start, hours, title]) => ({ start: at(day, start), end: at(day, start + hours), title }))
+export const dateLabel = (d: Date) => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })
 
 // --- sections ------------------------------------------------------------------------
 
 export const Surfaces = () => (
-  <div className="row">
+  <Row>
     {["flat", "sm", "md", "lg"].map((name, i) => (
       <figure key={name}>
         <div className={`surface e${i}`} />
         <figcaption>{name}</figcaption>
       </figure>
     ))}
-  </div>
+  </Row>
 )
 
 const Cards = () => (
-  <div className="row">
-    <div className="card">
-      <div className="body"><p>A card holds one idea. This one is body only.</p></div>
-    </div>
-    <div className="card">
-      <header>Weekly summary</header>
-      <div className="body"><p>A header names what the body is about.</p></div>
-    </div>
-    <div className="card">
-      <header>Invite teammates</header>
-      <div className="body"><p>A footer carries the actions for the card.</p></div>
-      <footer>
-        <Btn kind="quiet">Cancel</Btn>
-        <Btn>Send invites</Btn>
-      </footer>
-    </div>
-  </div>
+  <Row>
+    <Card>
+      <Text as="p" muted>A card holds one idea. This one is body only.</Text>
+    </Card>
+    <Card header="Weekly summary">
+      <Text as="p" muted>A header names what the body is about.</Text>
+    </Card>
+    <Card header="Invite teammates" footer={<><Button kind="quiet">Cancel</Button><Button>Send invites</Button></>}>
+      <Text as="p" muted>A footer carries the actions for the card.</Text>
+    </Card>
+  </Row>
 )
 
-const BUTTONS: [Kind, string, string][] = [
+const BUTTONS: [ButtonKind, string, string][] = [
   ["primary", "primary", "Save changes"],
   ["secondary", "secondary", "Export"],
   ["quiet", "de-emphasized", "Skip for now"],
@@ -230,56 +60,56 @@ const Buttons = () => (
   <div className="matrix" style={{ "--_rows": 2 } as CSSProperties}>
     {BUTTONS.map(([kind, name, label]) => [
       <span key={`${kind}-cap`} className="cap">{name}</span>,
-      <Btn key={kind} kind={kind}>{label}</Btn>,
-      <Btn key={`${kind}-off`} kind={kind} disabled>{label}</Btn>,
+      <Button key={kind} kind={kind}>{label}</Button>,
+      <Button key={`${kind}-off`} kind={kind} disabled>{label}</Button>,
     ])}
   </div>
 )
 
 const STATES = ["default", "disabled", "error"] as const
 type State = (typeof STATES)[number]
-type Row = [string, (s: State, off: boolean, bad: boolean) => ReactNode]
-const INPUTS: Row[] = [
+type MatrixRow = [string, (s: State, off: boolean, bad: boolean) => ReactNode]
+const INPUTS: MatrixRow[] = [
   ["text", (s, off, bad) => (
     <Field label="Name" error={bad && "Enter your name"}>
-      <input className="input" placeholder="Full name" defaultValue={bad ? "" : "Ada Lovelace"} disabled={off} aria-invalid={bad} />
+      <Input placeholder="Full name" defaultValue={bad ? "" : "Ada Lovelace"} disabled={off} aria-invalid={bad} />
     </Field>
   )],
   ["textfield", (s, off, bad) => (
     <Field label="Notes" error={bad && "Keep it under 80 characters"}>
-      <textarea className="input" rows={2} defaultValue="Ships Friday." disabled={off} aria-invalid={bad} />
+      <Textarea rows={2} defaultValue="Ships Friday." disabled={off} aria-invalid={bad} />
     </Field>
   )],
   ["number", (s, off, bad) => (
     <Field label="Seats" error={bad && "At least 1 seat"}>
-      <input className="input" type="number" defaultValue={bad ? 0 : 5} disabled={off} aria-invalid={bad} />
+      <Input type="number" defaultValue={bad ? 0 : 5} disabled={off} aria-invalid={bad} />
     </Field>
   )],
 ]
-const INTERACTIVE: Row[] = [
+const INTERACTIVE: MatrixRow[] = [
   ["checkbox", (s, off, bad) => (
-    <Field error={bad && "Accept to continue"}>
-      <Choice type="checkbox" label="Accept terms" checked={!bad} disabled={off} />
+    <Field group error={bad && "Accept to continue"}>
+      <Checkbox label="Accept terms" defaultChecked={!bad} disabled={off} />
     </Field>
   )],
   ["radio", (s, off, bad) => (
-    <Field error={bad && "Pick a plan"}>
-      <Choice type="radio" name={`plan-${s}`} label="Monthly" checked={!bad} disabled={off} />
-      <Choice type="radio" name={`plan-${s}`} label="Yearly" disabled={off} />
+    <Field group error={bad && "Pick a plan"}>
+      <Radio name={`plan-${s}`} label="Monthly" defaultChecked={!bad} disabled={off} />
+      <Radio name={`plan-${s}`} label="Yearly" disabled={off} />
     </Field>
   )],
   ["range slider", (s, off, bad) => (
     <Field label="Volume" error={bad && "Too loud for this room"}>
-      <Range value={bad ? 95 : 60} disabled={off} />
+      <Range defaultValue={bad ? 95 : 60} disabled={off} />
     </Field>
   )],
   ["toggle", (s, off, bad) => (
-    <Field error={bad && "Required for alerts"}>
-      <Choice type="toggle" label="Notifications" checked={!bad} disabled={off} />
+    <Field group error={bad && "Required for alerts"}>
+      <Toggle label="Notifications" defaultChecked={!bad} disabled={off} />
     </Field>
   )],
 ]
-const StateMatrix = ({ rows }: { rows: Row[] }) => (
+const StateMatrix = ({ rows }: { rows: MatrixRow[] }) => (
   <div className="matrix" style={{ "--_rows": 3 } as CSSProperties}>
     <span />
     {STATES.map(s => (
@@ -295,41 +125,34 @@ const Inputs = () => <StateMatrix rows={INPUTS} />
 const Interactive = () => <StateMatrix rows={INTERACTIVE} />
 
 const TOASTS = [
-  ["info", "", "Changes saved", "Your profile is up to date."],
-  ["warning", "warning", "Storage almost full", "You have used 92% of your plan."],
-  ["error", "error", "Upload failed", "The file is larger than 25 MB."],
+  ["info", "Changes saved", "Your profile is up to date."],
+  ["warning", "Storage almost full", "You have used 92% of your plan."],
+  ["error", "Upload failed", "The file is larger than 25 MB."],
 ] as const
 const Toasts = () => (
-  <div className="row">
-    {TOASTS.map(([icon, tone, title, body]) => (
-      <div key={title} className={`toast ${tone}`} role={tone === "error" ? "alert" : "status"}>
-        <Icon name={icon} />
-        <div className="grow">
-          <b>{title}</b>
-          <small className="muted">{body}</small>
-        </div>
-        <button className="icon-btn" aria-label="Dismiss"><Icon name="close" /></button>
-      </div>
+  <Row>
+    {TOASTS.map(([tone, title, body]) => (
+      <Toast key={tone} tone={tone} title={title} onClose={() => {}}>{body}</Toast>
     ))}
-  </div>
+  </Row>
 )
 
 // every resolved icon, incl. roles no component uses yet. shown under details
-export const IconSet = () => (
-  <div className="row">
-    {Object.entries(useContext(Icons)).map(([role, icon]) => (
+export const IconSet = ({ icons }: { icons: Record<string, IconData> }) => (
+  <Row>
+    {Object.entries(icons).map(([role, icon]) => (
       <figure key={role} title={icon.from}>
-        <Svg icon={icon} />
+        <Icon name={role} />
         <figcaption>{role}</figcaption>
       </figure>
     ))}
-  </div>
+  </Row>
 )
 
-const TABS: [string, string][] = [
-  ["Overview", "A summary of what changed this week."],
-  ["Activity", "Every edit, newest first."],
-  ["Settings", "Who can see and change this project."],
+const TABS = [
+  { label: "Overview", content: "A summary of what changed this week." },
+  { label: "Activity", content: "Every edit, newest first." },
+  { label: "Settings", content: "Who can see and change this project." },
 ]
 const STEPS: [string, string[]][] = [
   ["Create a workspace", ["Name it", "Pick a region"]],
@@ -337,88 +160,58 @@ const STEPS: [string, string[]][] = [
   ["Connect a repo", ["Authorize", "Choose a branch"]],
 ]
 function Lists() {
-  const [tab, setTab] = useState(0)
-  const nested = (List: "ol" | "ul") => (
-    <List>
+  const flat = (ordered: boolean) => (
+    <List ordered={ordered}>{STEPS.map(([s]) => <li key={s}>{s}</li>)}</List>
+  )
+  const nested = (ordered: boolean) => (
+    <List ordered={ordered}>
       {STEPS.map(([step, subs], i) => (
         <li key={step}>
-          <details open={i === 0}>
-            <summary>{step}</summary>
-            <List>{subs.map(s => <li key={s}>{s}</li>)}</List>
-          </details>
+          <Disclosure summary={step} open={i === 0}>
+            <List ordered={ordered}>{subs.map(s => <li key={s}>{s}</li>)}</List>
+          </Disclosure>
         </li>
       ))}
     </List>
   )
   return (
-    <div className="stack">
-      <div className="row">
-        <figure className="list">
-          <figcaption>tabs</figcaption>
-          <div>
-            <div className="tabs" role="tablist">
-              {TABS.map(([name], i) => (
-                <button key={name} role="tab" aria-selected={i === tab} onClick={() => setTab(i)}>{name}</button>
-              ))}
-            </div>
-            <div className="panel" role="tabpanel">{TABS[tab]![1]}</div>
-          </div>
-        </figure>
-        <figure className="list">
-          <figcaption>ordered</figcaption>
-          <ol>{STEPS.map(([s]) => <li key={s}>{s}</li>)}</ol>
-        </figure>
-        <figure className="list">
-          <figcaption>unordered</figcaption>
-          <ul>{STEPS.map(([s]) => <li key={s}>{s}</li>)}</ul>
-        </figure>
-      </div>
-      <div className="row">
-        <figure className="list">
-          <figcaption>tabs, collapsible</figcaption>
-          <div className="accordion">
-            {TABS.map(([name, body], i) => (
-              <details key={name} name="tabs" open={i === 0}>
-                <summary>{name}</summary>
-                <div className="panel">{body}</div>
-              </details>
-            ))}
-          </div>
-        </figure>
-        <figure className="list">
-          <figcaption>ordered, collapsible</figcaption>
-          {nested("ol")}
-        </figure>
-        <figure className="list">
-          <figcaption>unordered, collapsible</figcaption>
-          {nested("ul")}
-        </figure>
-      </div>
-    </div>
+    <Stack>
+      <Row>
+        <figure className="list"><figcaption>tabs</figcaption><Tabs items={TABS} /></figure>
+        <figure className="list"><figcaption>ordered</figcaption>{flat(true)}</figure>
+        <figure className="list"><figcaption>unordered</figcaption>{flat(false)}</figure>
+      </Row>
+      <Row>
+        <figure className="list"><figcaption>tabs, collapsible</figcaption><Accordion items={TABS} /></figure>
+        <figure className="list"><figcaption>ordered, collapsible</figcaption>{nested(true)}</figure>
+        <figure className="list"><figcaption>unordered, collapsible</figcaption>{nested(false)}</figure>
+      </Row>
+    </Stack>
   )
 }
 
 function Temporal() {
-  const [day, setDay] = useState(TODAY)
+  const [day, setDay] = useState(TODAY), [month, setMonth] = useState(at(1)), [menu, setMenu] = useState(570), [wheel, setWheel] = useState(570)
+  const cal = { month, onMonth: setMonth, value: day, onChange: setDay, events: EVENTS, today: TODAY }
   return (
-    <div className="stack">
+    <Stack>
       <div className="pair">
-        <figure><figcaption>monthly, desktop</figcaption><Month day={day} onDay={setDay} /></figure>
-        <figure><figcaption>monthly, mobile</figcaption><Month compact day={day} onDay={setDay} /></figure>
+        <figure><figcaption>monthly, desktop</figcaption><Calendar {...cal} /></figure>
+        <figure><figcaption>monthly, mobile</figcaption><Calendar compact {...cal} /></figure>
       </div>
       <div className="pair">
-        <figure><figcaption>weekly, desktop</figcaption><TimeGrid days={WEEK} /></figure>
-        <figure><figcaption>weekly, mobile</figcaption><Agenda day={day} onDay={setDay} /></figure>
+        <figure><figcaption>weekly, desktop</figcaption><TimeGrid days={WEEK} events={EVENTS} today={TODAY} /></figure>
+        <figure><figcaption>weekly, mobile</figcaption><Agenda days={WEEK} value={day} onChange={setDay} events={EVENTS} today={TODAY} /></figure>
       </div>
       <div className="pair">
-        <figure><figcaption>daily, desktop</figcaption><TimeGrid days={[TODAY]} /></figure>
-        <figure><figcaption>daily, mobile</figcaption><Agenda day={TODAY} onDay={() => {}} /></figure>
+        <figure><figcaption>daily, desktop</figcaption><TimeGrid days={[TODAY]} events={EVENTS} today={TODAY} /></figure>
+        <figure><figcaption>daily, mobile</figcaption><Agenda days={WEEK} value={TODAY} events={EVENTS} today={TODAY} /></figure>
       </div>
       <div className="pair">
-        <figure><figcaption>time picker, desktop</figcaption><TimeMenu /></figure>
-        <figure><figcaption>time picker, mobile</figcaption><TimeWheel /></figure>
+        <figure><figcaption>time picker, desktop</figcaption><TimeMenu label="Start time" value={menu} onChange={setMenu} /></figure>
+        <figure><figcaption>time picker, mobile</figcaption><TimeWheel value={wheel} onChange={setWheel} /></figure>
       </div>
-    </div>
+    </Stack>
   )
 }
 
@@ -429,49 +222,44 @@ export const ORDERS: [id: string, customer: string, status: "Paid" | "Pending", 
   ["#1039", "Katherine Johnson", "Paid", "$2,310.00"],
 ]
 export const Orders = () => (
-  <table>
-    <thead>
-      <tr><th>Order</th><th>Customer</th><th>Status</th><th className="num">Amount</th></tr>
-    </thead>
-    <tbody>
-      {ORDERS.map(([id, customer, status, amount]) => (
-        <tr key={id}>
-          <td>{id}</td>
-          <td>{customer}</td>
-          <td><span className={`badge${status === "Paid" ? " success" : ""}`}>{status}</span></td>
-          <td className="num">{amount}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+  <Table
+    columns={[{ label: "Order" }, { label: "Customer" }, { label: "Status" }, { label: "Amount", numeric: true }]}
+    rows={ORDERS.map(([id, customer, status, amount]) => [id, customer, <Badge tone={status === "Paid" ? "success" : undefined}>{status}</Badge>, amount])}
+  />
 )
-export const SIGNUPS: [string, number][] = [["Mon", 42], ["Tue", 58], ["Wed", 71], ["Thu", 64], ["Fri", 86], ["Sat", 30], ["Sun", 24]]
-export const REVENUE: [string, number][] = [
+export const SIGNUPS: Series = [["Mon", 42], ["Tue", 58], ["Wed", 71], ["Thu", 64], ["Fri", 86], ["Sat", 30], ["Sun", 24]]
+export const REVENUE: Series = [
   ["Dec", 21400], ["Jan", 19800], ["Feb", 23100], ["Mar", 26500], ["Apr", 25200], ["May", 29800],
   ["Jun", 31200], ["Jul", 30100], ["Aug", 34600], ["Sep", 37900], ["Oct", 36400], ["Nov", 41200],
 ]
+const HUBS: Record<number, string> = { 0: "api", 6: "db", 11: "web" }
+const SERVICES: GraphNode[] = Array.from({ length: 16 }, (_, i) => ({ name: HUBS[i] ?? `service ${i}`, hub: i in HUBS }))
+const DEPENDS: GraphLink[] = [
+  [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [6, 7], [6, 8], [6, 9], [6, 10],
+  [11, 12], [11, 13], [11, 14], [11, 15], [0, 6], [6, 11], [0, 11], [3, 8], [13, 9],
+]
 
 const Data = () => (
-  <div className="stack">
+  <Stack>
     <figure>
       <figcaption>table</figcaption>
-      <div className="card fluid"><Orders /></div>
+      <Card fluid flush><Orders /></Card>
     </figure>
-    <div className="row">
+    <Row>
       <figure className="grow">
         <figcaption>bar chart</figcaption>
-        <div className="card fluid"><header>Signups by weekday</header><div className="body"><BarChart title="Signups by weekday" data={SIGNUPS} max={100} /></div></div>
+        <Card fluid header="Signups by weekday"><BarChart title="Signups by weekday" data={SIGNUPS} max={100} /></Card>
       </figure>
       <figure className="grow">
         <figcaption>line chart</figcaption>
-        <div className="card fluid"><header>Revenue, last 12 months</header><div className="body"><LineChart title="Revenue, last 12 months" data={REVENUE} max={50000} unit=" USD" /></div></div>
+        <Card fluid header="Revenue, last 12 months"><LineChart title="Revenue, last 12 months" data={REVENUE} max={50000} unit=" USD" /></Card>
       </figure>
       <figure className="grow">
         <figcaption>force-directed graph</figcaption>
-        <div className="card fluid"><header>Service dependencies</header><div className="body"><Graph title="Service dependencies" /></div></div>
+        <Card fluid header="Service dependencies"><Graph title="Service dependencies" nodes={SERVICES} links={DEPENDS} /></Card>
       </figure>
-    </div>
-  </div>
+    </Row>
+  </Stack>
 )
 
 export const PRIMITIVES: [string, FC][] = [

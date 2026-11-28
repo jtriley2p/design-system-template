@@ -1,0 +1,67 @@
+@layer ui {
+  .ui-field {
+    --_tone: var(--color-text-muted);
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .ui-field-label {
+    font: var(--text-label);
+  }
+  .ui-field-hint {
+    color: var(--_tone);
+    font-size: var(--font-size-sm);
+  }
+  .ui-invalid {
+    --_tone: var(--color-status-danger);
+  }
+  .ui-input {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+    color: var(--color-text-default);
+    font: var(--text-body);
+  }
+  textarea.ui-input {
+    resize: vertical;
+  }
+  .ui-input::placeholder,
+  .ui-input-bare::placeholder {
+    color: var(--color-text-muted);
+  }
+  .ui-input:focus-visible {
+    outline-offset: -1px;
+  }
+  .ui-input:disabled,
+  .ui-input-box:has(:disabled) {
+    background: var(--color-bg-muted);
+    opacity: 0.45;
+  }
+  .ui-invalid .ui-input {
+    border-color: var(--color-status-danger);
+  }
+  .ui-input-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .ui-input-box:focus-within {
+    outline: var(--border-focus);
+    outline-offset: -1px;
+  }
+  .ui-input-bare,
+  .ui-input-bare:focus-visible {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+}

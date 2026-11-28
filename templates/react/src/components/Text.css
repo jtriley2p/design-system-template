@@ -1,0 +1,28 @@
+@layer ui {
+  .ui-text-display {
+    font: var(--text-display);
+    letter-spacing: var(--text-display-letter-spacing);
+  }
+  .ui-text-heading {
+    font: var(--text-heading);
+    letter-spacing: var(--text-heading-letter-spacing);
+  }
+  .ui-text-body {
+    font: var(--text-body);
+    letter-spacing: var(--text-body-letter-spacing);
+  }
+  .ui-text-label {
+    font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
+  }
+  .ui-text-code {
+    font: var(--text-code);
+    letter-spacing: var(--text-code-letter-spacing);
+  }
+  .ui-text-small {
+    font-size: var(--font-size-sm);
+  }
+  .ui-text-muted {
+    color: var(--color-text-muted);
+  }
+}

@@ -1,0 +1,77 @@
+@layer ui {
+  .ui-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .ui-chart text {
+    fill: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-chart .ui-value {
+    fill: var(--color-text-default);
+    font-weight: var(--font-weight-medium);
+  }
+  .ui-chart .ui-tick line {
+    stroke: var(--color-border-default);
+  }
+  .ui-chart .ui-cross {
+    stroke: var(--color-border-strong);
+  }
+  .ui-chart .ui-hit {
+    fill: transparent;
+  }
+  .ui-chart .ui-bar {
+    fill: var(--color-accent-default);
+    transition: fill var(--motion-transition-default);
+  }
+  .ui-chart .ui-mark:hover .ui-bar {
+    fill: var(--color-accent-hover);
+  }
+  .ui-chart .ui-line {
+    fill: none;
+    stroke: var(--color-accent-default);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ui-chart .ui-area {
+    fill: var(--color-accent-default);
+    opacity: 0.1;
+  }
+  .ui-chart .ui-dot,
+  .ui-chart .ui-node {
+    fill: var(--color-accent-default);
+    stroke: var(--color-bg-surface);
+    stroke-width: 2;
+  }
+  .ui-chart .ui-pt .ui-dot,
+  .ui-chart .ui-cross {
+    opacity: 0;
+  }
+  .ui-chart .ui-pt:hover .ui-dot,
+  .ui-chart .ui-pt:hover .ui-cross {
+    opacity: 1;
+  }
+  .ui-chart .ui-link {
+    stroke: var(--color-border-strong);
+  }
+  .ui-chart .ui-leaf {
+    fill: var(--color-text-muted);
+  }
+  .ui-chart .ui-node:hover {
+    fill: var(--color-accent-hover);
+  }
+  .ui-chart .ui-track,
+  .ui-chart .ui-meter {
+    fill: none;
+    stroke: var(--color-accent-subtle);
+    stroke-width: 12;
+  }
+  .ui-chart .ui-meter {
+    stroke: var(--color-accent-default);
+    stroke-linecap: round;
+  }
+}

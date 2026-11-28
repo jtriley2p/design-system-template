@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["preview"]
+  "include": ["preview", "templates"]
 }

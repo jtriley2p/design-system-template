@@ -38,23 +38,42 @@ local svgs need a `viewBox` & should draw in `currentColor`
 
 ## preview
 
-- `bun dev` — live preview at http://localhost:3000, re-renders on any save under `design-system/`
-- `bun check` — validate tokens in every context & the icons; run after each edit, exits 1 w a list of errors
+- `bun dev` — live preview at http://localhost:3000, re-renders on any save under `design-system/` or `templates/react/src/components/`
+- `bun check` — validate tokens in every context, the icons & the components' contract; run after each edit, exits 1 w a list of errors
 
 the page has three collapsible sections:
 
-- **primitives** — cards, buttons, inputs, toast, lists, temporal, data; styled only from the tokens
-- **compositions** — form, dashboard, mobile; styled only from the tokens
+- **primitives** — cards, buttons, inputs, toast, lists, temporal, data; the react template's components w sample content
+- **compositions** — form, dashboard, mobile; those components working together
 - **details** — surfaces & every resolved icon, then every token, w a specimen picked by `$type`
 
 files in `preview/`:
 
 - `dtcg.ts` — the resolver (pure, no fs): parsed files → flat tokens w css values & vars
 - `icons.ts` — the icon resolver: manifest + local svgs → `{ viewBox, body }` per role
-- `components.css` — all component styling. reads token vars only: token `a.b.c` is `--a-b-c`
-- `primitives.tsx`, `compositions.tsx`, `charts.tsx` — markup w sample content, no styles
+- `check.ts` — `check()`: everything `bun check` validates. the generator runs it before writing
+- `primitives.tsx`, `compositions.tsx` — sample content rendered w the components from `templates/react/`; no styles
+- `components.css` — the preview's own demo layout & composition chrome. it is unlayered, so it beats the components' `@layer ui` whatever the specificity: select its own classes only
 - `app.tsx`, `app.css` — the page itself; deliberately not built from the tokens
 
-`components.css` is the contract between tokens & components. renaming or removing a token it reads is a `contract` error (in `bun check` & on the page): rename the var there too, or keep the token.
+## react
 
-`ICONS` in `primitives.tsx` lists the roles the components use. one that resolves to no icon is a `contract` error too; a bad manifest entry or svg is an `icon` error.
+`templates/react/` is the react library as a real package, minus what a design system decides. `bun gen:react` writes it to `packages/react/<name>/` (`name` from `system.resolver.json`, slugged) & builds it. it runs `check()` first: on any error it prints the list, exits 1 & writes nothing.
+
+- `src/components/*.tsx` — the components, copied verbatim. relative imports end in `.js`, so the built package loads in plain node
+- `src/components/*.css` — their styles, joined into the package's `styles.css` (`base.css` first). classes are `ui-*`, every rule sits in `@layer ui` & reads token vars only: token `a.b.c` is `--a-b-c`
+- `emit.ts` — pure: resolved tokens & icons → the generated files (`tokens.css`, `styles.css`, `src/tokens.ts`, `src/icons.ts`, `src/index.ts`, `package.json`, `README.md`)
+- `gen.ts` — the cli: check, emit, copy, build
+- `package.json`, `tsconfig.json` — the package's own; gen sets the name
+
+rules:
+
+- a component never imports its css or anything generated: the preview renders it straight from the template, w live tokens & icons
+- every element a component renders gets a `ui-` class; the reset in `base.css` keys on it
+- each modifier becomes a `data-<modifier>="<context>"` attribute that re-declares the tokens it moves. two modifiers moving one token is a `resolver` error
+- `packages/react/<name>/` is replaced whole on each run, & only if it holds the generator's `.generated` file. renaming the system leaves the old directory behind
+- `dist/` is gitignored, here & for every generated library: after a clone, `bun gen:react` (or `bun run build` in the package) builds it
+
+the stylesheets are the contract between tokens & components. renaming or removing a token one reads is a `contract` error (in `bun check`, `bun gen:react` & on the page): rename the var there too, or keep the token.
+
+`ROLES` in the template's `Icon.tsx` lists the icon roles the components use; `DEMO_ROLES` in `preview/compositions.tsx`, the preview's own. one that resolves to no icon is a `contract` error too; a bad manifest entry or svg is an `icon` error.

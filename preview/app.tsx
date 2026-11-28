@@ -1,10 +1,11 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { createRoot } from "react-dom/client"
-import { COMPOSITIONS } from "./compositions"
-import { contract, CSS, cssVars, parse, resolve, type Docs, type Err, type Token } from "./dtcg"
+import { Icons, ROLES } from "../templates/react/src/components"
+import { COMPOSITIONS, DEMO_ROLES } from "./compositions"
+import { contract, CSS, cssVars, iconContract, parse, resolve, type Docs, type Err, type Token } from "./dtcg"
 import type { IconData } from "./icons"
-import { iconContract, Icons, IconSet, PRIMITIVES, Surfaces } from "./primitives"
+import { IconSet, PRIMITIVES, Surfaces } from "./primitives"
 
 const GROUPS = [["primitives", PRIMITIVES], ["compositions", COMPOSITIONS]] as const
 
@@ -117,8 +118,10 @@ function reveal(el: Element | null | undefined) {
 }
 
 function App() {
-  const [frame, setFrame] = useState<{ files: Record<string, string>; css: string; icons?: Record<string, IconData>; errors?: Err[] }>()
-  const texts = frame?.files, componentsCss = frame?.css ?? "", icons = frame?.icons ?? {}, count = Object.keys(icons).length
+  const [frame, setFrame] = useState<{ files: Record<string, string>; css: Record<string, string>; icons?: Record<string, IconData>; errors?: Err[] }>()
+  const texts = frame?.files, icons = frame?.icons ?? {}, count = Object.keys(icons).length
+  // the components' stylesheets then the preview's own, keyed by repo path
+  const sheets = useMemo(() => Object.entries(frame?.css ?? {}), [frame])
   const [live, setLive] = useState(false)
   const [inputs, setInputs] = useState<Record<string, string>>({})
 
@@ -142,9 +145,12 @@ function App() {
   }, [texts])
   const sys = useMemo(() => resolve(parsed.docs, inputs), [parsed, inputs])
   const vars = useMemo(() => cssVars(sys.tokens), [sys])
-  useEffect(() => sheet.replaceSync(`:host{${vars.map(([k, v]) => `${k}:${v}`).join(";")}}\n${componentsCss}`), [vars, componentsCss])
+  useEffect(() => sheet.replaceSync(`:host{${vars.map(([k, v]) => `${k}:${v}`).join(";")}}\n${sheets.map(s => s[1]).join("\n")}`), [vars, sheets])
   const errors = [...parsed.errors, ...sys.errors, ...(frame?.errors ?? [])]
-  if (texts) errors.push(...contract(componentsCss, vars, "preview/components.css"), ...iconContract(icons))
+  if (texts) {
+    for (const [at, css] of sheets) errors.push(...contract(css, vars, at))
+    errors.push(...iconContract(ROLES, icons, "templates/react/src/components/Icon.tsx"), ...iconContract(DEMO_ROLES, icons, "preview/compositions.tsx"))
+  }
 
   // a hash from a reload points at markup that only exists once the first frame is in
   const loaded = texts !== undefined
@@ -276,7 +282,7 @@ function App() {
             {count > 0 && (
               <Section id="d-icons" level="h3" title="icons">
                 <Shadow>
-                  <IconSet />
+                  <IconSet icons={icons} />
                 </Shadow>
               </Section>
             )}

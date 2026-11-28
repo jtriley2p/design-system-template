@@ -13,4 +13,6 @@ the page shows sample primitives & compositions built from the tokens, then ever
 
 icons default to [lucide](https://lucide.dev); swap the set in `design-system/assets/icons.json` or drop your own svgs in `design-system/assets/icons/`.
 
+`bun gen:react` turns the system into a react library in `packages/react/<name>/`: typed tokens, icons & the same components the page renders.
+
 `bun check` validates the tokens & icons. see `AGENTS.md` for the layout.

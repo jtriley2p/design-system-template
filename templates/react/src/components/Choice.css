@@ -1,0 +1,107 @@
+@layer ui {
+  .ui-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+  }
+  .ui-check:has(:disabled) {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .ui-check-input {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-surface);
+    cursor: inherit;
+    transition: background-color var(--motion-transition-default);
+  }
+  .ui-invalid .ui-check-input {
+    border-color: var(--color-status-danger);
+  }
+  .ui-check-input:checked {
+    border-color: var(--color-accent-default);
+    background: var(--color-accent-default);
+  }
+  .ui-check-input::after {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--color-text-on-accent);
+    clip-path: polygon(14% 44%, 0 65%, 44% 100%, 100% 16%, 82% 0, 40% 62%);
+    scale: 0;
+  }
+  .ui-check-input:checked::after {
+    scale: 1;
+  }
+  .ui-check-input[type="radio"],
+  .ui-check-input[type="radio"]::after {
+    border-radius: var(--radius-full);
+    clip-path: none;
+  }
+  .ui-check-input[type="radio"]::after {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+  .ui-check-input.ui-toggle {
+    justify-content: start;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 0 2px;
+    border-radius: var(--radius-full);
+    background: var(--color-border-strong);
+  }
+  .ui-check-input.ui-toggle:checked {
+    background: var(--color-accent-default);
+  }
+  .ui-check-input.ui-toggle::after {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: var(--radius-full);
+    clip-path: none;
+    scale: 1;
+    transition: translate var(--motion-transition-default);
+  }
+  .ui-check-input.ui-toggle:checked::after {
+    translate: 1rem;
+  }
+  .ui-range {
+    --_tone: var(--color-accent-default);
+    appearance: none;
+    width: 9rem;
+    height: 0.25rem;
+    margin: var(--space-2) 0;
+    border-radius: var(--radius-full);
+    background: linear-gradient(to right, var(--_tone) var(--_p), var(--color-border-strong) var(--_p));
+    cursor: pointer;
+  }
+  .ui-range:disabled {
+    opacity: 0.45;
+  }
+  .ui-invalid .ui-range {
+    --_tone: var(--color-status-danger);
+  }
+  .ui-range::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--color-bg-surface);
+    border-radius: var(--radius-full);
+    background: var(--_tone);
+    box-shadow: var(--shadow-sm);
+  }
+  .ui-range::-moz-range-thumb {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--color-bg-surface);
+    border-radius: var(--radius-full);
+    background: var(--_tone);
+  }
+}

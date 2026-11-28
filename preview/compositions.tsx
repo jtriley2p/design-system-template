@@ -1,94 +1,88 @@
-// compositions: the primitives working together. sample content only.
-import { useState, type CSSProperties, type FC } from "react"
-import { BarChart, LineChart, Ring } from "./charts"
-import { Btn, Choice, clock, dateLabel, Field, Icon, Month, Orders, REVENUE, SIGNUPS, SLOTS } from "./primitives"
+// compositions: the components working together. sample content only.
+import { useState, type FC } from "react"
+import { BarChart, Button, Calendar, Card, Checkbox, Field, Grid, IconButton, Input, LineChart, Radio, Ring, Row, Select, Stack, Text, Textarea, TimeSlots, Toggle, formatTime } from "../templates/react/src/components"
+import { at, dateLabel, EVENTS, Orders, REVENUE, SIGNUPS, TODAY } from "./primitives"
+
+// icon roles only this file uses; the components' own are ROLES in the template's Icon.tsx
+export const DEMO_ROLES = ["search", "send"] as const
 
 // --- form ----------------------------------------------------------------------------
 
 const SignIn = () => (
-  <form className="card" onSubmit={e => e.preventDefault()}>
-    <header>Sign in</header>
-    <div className="body">
-      <Field label="Email">
-        <input className="input" type="email" placeholder="you@example.com" autoComplete="off" />
-      </Field>
-      <Field label="Password" hint="At least 12 characters">
-        <input className="input" type="password" autoComplete="off" />
-      </Field>
-      <Choice type="checkbox" label="Keep me signed in" checked />
-      <Btn block>Sign in</Btn>
-      <Btn kind="quiet" block type="button">Forgot password?</Btn>
-    </div>
-  </form>
+  <Card as="form" header="Sign in" onSubmit={e => e.preventDefault()}>
+    <Field label="Email">
+      <Input type="email" placeholder="you@example.com" autoComplete="off" />
+    </Field>
+    <Field label="Password" hint="At least 12 characters">
+      <Input type="password" autoComplete="off" />
+    </Field>
+    <Checkbox label="Keep me signed in" defaultChecked />
+    <Button block>Sign in</Button>
+    <Button kind="quiet" block type="button">Forgot password?</Button>
+  </Card>
 )
 
 const BasicInfo = () => (
-  <form className="card" style={{ width: "22rem" }} onSubmit={e => e.preventDefault()}>
-    <header>
-      About you <small className="muted">Step 1 of 3</small>
-    </header>
-    <div className="body">
-      <Field label="Full name">
-        <input className="input" defaultValue="Ada Lovelace" />
-      </Field>
-      <Field label="Role">
-        <select className="input" defaultValue="Design">
-          {["Design", "Engineering", "Product", "Other"].map(r => (
-            <option key={r}>{r}</option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Team size">
-        <div className="row" style={{ gap: "var(--space-4)" }}>
-          {["Just me", "2 to 10", "11 to 50", "51+"].map((s, i) => (
-            <Choice key={s} type="radio" name="team" label={s} checked={i === 1} />
-          ))}
-        </div>
-      </Field>
-      <Field label="What are you building?" hint="A sentence is plenty">
-        <textarea className="input" rows={2} />
-      </Field>
-      <Choice type="toggle" label="Email me product updates" />
-    </div>
-    <footer>
-      <Btn kind="quiet" type="button">Back</Btn>
-      <Btn>Continue</Btn>
-    </footer>
-  </form>
+  <Card
+    as="form"
+    style={{ width: "22rem" }}
+    onSubmit={e => e.preventDefault()}
+    header={<>About you <Text as="small" variant="small" muted>Step 1 of 3</Text></>}
+    footer={<><Button kind="quiet" type="button">Back</Button><Button>Continue</Button></>}
+  >
+    <Field label="Full name">
+      <Input defaultValue="Ada Lovelace" />
+    </Field>
+    <Field label="Role">
+      <Select defaultValue="Design">
+        {["Design", "Engineering", "Product", "Other"].map(r => (
+          <option key={r}>{r}</option>
+        ))}
+      </Select>
+    </Field>
+    <Field group label="Team size">
+      <Row gap={4}>
+        {["Just me", "2 to 10", "11 to 50", "51+"].map((s, i) => (
+          <Radio key={s} name="team" label={s} defaultChecked={i === 1} />
+        ))}
+      </Row>
+    </Field>
+    <Field label="What are you building?" hint="A sentence is plenty">
+      <Textarea rows={2} />
+    </Field>
+    <Toggle label="Email me product updates" />
+  </Card>
 )
 
+const MORNING = Array.from({ length: 8 }, (_, i) => 540 + i * 30) // 9:00 to 12:30
+
 function Scheduler() {
-  const [day, setDay] = useState(27), [slot, setSlot] = useState(10.5)
+  const [day, setDay] = useState(TODAY), [month, setMonth] = useState(at(1)), [slot, setSlot] = useState(630)
   return (
-    <form className="card" style={{ width: "34rem" }} onSubmit={e => e.preventDefault()}>
-      <header>
-        Book a session <small className="muted">30 min</small>
-      </header>
-      <div className="body cols">
-        <Month compact day={day} onDay={setDay} />
-        <div className="stack">
-          <h5>{dateLabel(day)}</h5>
-          <div className="slots">
-            {SLOTS.filter(s => s >= 9 && s < 13).map(s => (
-              <button key={s} type="button" aria-pressed={s === slot} onClick={() => setSlot(s)}>{clock(s)}</button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <footer>
-        <small className="muted grow">{dateLabel(day)} at {clock(slot)}</small>
-        <Btn>Confirm</Btn>
-      </footer>
-    </form>
+    <Card
+      as="form"
+      style={{ width: "34rem" }}
+      onSubmit={e => e.preventDefault()}
+      header={<>Book a session <Text as="small" variant="small" muted>30 min</Text></>}
+      footer={<><Text as="small" variant="small" muted className="grow">{dateLabel(day)} at {formatTime(slot)}</Text><Button>Confirm</Button></>}
+    >
+      <Grid>
+        <Calendar compact month={month} onMonth={setMonth} value={day} onChange={setDay} events={EVENTS} today={TODAY} />
+        <Stack>
+          <Text as="h5" variant="label">{dateLabel(day)}</Text>
+          <TimeSlots slots={MORNING} value={slot} onChange={setSlot} />
+        </Stack>
+      </Grid>
+    </Card>
   )
 }
 
 const Form = () => (
-  <div className="row">
+  <Row>
     <figure><figcaption>email + password</figcaption><SignIn /></figure>
     <figure><figcaption>basic info</figcaption><BasicInfo /></figure>
     <figure><figcaption>scheduler</figcaption><Scheduler /></figure>
-  </div>
+  </Row>
 )
 
 // --- dashboard -----------------------------------------------------------------------
@@ -104,10 +98,10 @@ function Dashboard() {
   return (
     <div className="app">
       <header>
-        <h5>Acme</h5>
-        <div className="input"><Icon name="search" /><span className="muted">Search</span></div>
+        <Text as="h5" variant="label">Acme</Text>
+        <Input icon="search" placeholder="Search" aria-label="Search" className="search" />
         <span className="grow" />
-        <Btn kind="secondary">Export</Btn>
+        <Button kind="secondary">Export</Button>
         <span className="avatar">AL</span>
       </header>
       <nav>
@@ -116,20 +110,20 @@ function Dashboard() {
         ))}
       </nav>
       <main>
-        <div className="cols" style={{ "--_n": 4 } as CSSProperties}>
+        <Grid cols={4}>
           {STATS.map(([label, value, delta, good]) => (
-            <div key={label} className="card fluid stat">
-              <small className="muted">{label}</small>
-              <b>{value}</b>
-              <span className={`delta ${good ? "success" : "error"}`}>{delta}</span>
-            </div>
+            <Card key={label} fluid flush className="stat">
+              <Text as="small" variant="small" muted>{label}</Text>
+              <Text as="b" variant="heading">{value}</Text>
+              <Text variant="small" className={good ? "good" : "bad"}>{delta}</Text>
+            </Card>
           ))}
-        </div>
-        <div className="cols">
-          <div className="card fluid"><header>Revenue, last 12 months</header><div className="body"><LineChart title="Revenue, last 12 months" data={REVENUE} max={50000} unit=" USD" w={440} /></div></div>
-          <div className="card fluid"><header>Signups by weekday</header><div className="body"><BarChart title="Signups by weekday" data={SIGNUPS} max={100} w={440} /></div></div>
-        </div>
-        <div className="card fluid"><header>Recent orders</header><Orders /></div>
+        </Grid>
+        <Grid>
+          <Card fluid header="Revenue, last 12 months"><LineChart title="Revenue, last 12 months" data={REVENUE} max={50000} unit=" USD" w={440} /></Card>
+          <Card fluid header="Signups by weekday"><BarChart title="Signups by weekday" data={SIGNUPS} max={100} w={440} /></Card>
+        </Grid>
+        <Card fluid flush header="Recent orders"><Orders /></Card>
       </main>
     </div>
   )
@@ -145,34 +139,33 @@ function Fitness() {
   return (
     <div className="phone">
       <header>
-        <div className="grow"><h5>Today</h5><small className="muted">Fri, Nov 27</small></div>
+        <div className="grow"><Text as="h5" variant="label">Today</Text><Text as="small" variant="small" muted>{dateLabel(TODAY)}</Text></div>
         <span className="avatar">AL</span>
       </header>
       <div className="scroll">
         <div className="hero">
           <Ring title="7,482 of 10,000 steps" value={7482} max={10000} />
-          <div><b>7,482</b><small className="muted">of 10,000 steps</small></div>
+          <div><Text as="b" variant="display">7,482</Text><Text as="small" variant="small" muted>of 10,000 steps</Text></div>
         </div>
-        <div className="cols" style={{ "--_n": 3, gap: "var(--space-2)" } as CSSProperties}>
+        <Grid cols={3} gap={2}>
           {[["Energy", "412 kcal"], ["Distance", "5.6 km"], ["Active", "48 min"]].map(([label, value]) => (
-            <div key={label} className="card fluid stat" style={{ padding: "var(--space-3)" }}>
-              <small className="muted">{label}</small>
+            <Card key={label} fluid flush className="stat" style={{ padding: "var(--space-3)" }}>
+              <Text as="small" variant="small" muted>{label}</Text>
               <span>{value}</span>
-            </div>
+            </Card>
           ))}
-        </div>
-        <div className="card fluid"><header>Steps this week</header><div className="body"><BarChart title="Steps this week" data={STEPS} max={10000} w={256} h={150} unit=" steps" /></div></div>
-        <div className="card fluid">
-          <header>Recent</header>
-          <ul className="rows" style={{ padding: "0 var(--space-4)" }}>
+        </Grid>
+        <Card fluid header="Steps this week"><BarChart title="Steps this week" data={STEPS} max={10000} w={256} h={150} unit=" steps" /></Card>
+        <Card fluid flush header="Recent">
+          <ul className="rows">
             {ACTIVITIES.map(([name, detail, time]) => (
               <li key={name}>
-                <div className="grow">{name}<br /><small className="muted">{detail}</small></div>
-                <small className="muted">{time}</small>
+                <div className="grow">{name}<br /><Text as="small" variant="small" muted>{detail}</Text></div>
+                <Text as="small" variant="small" muted>{time}</Text>
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       </div>
       <div className="tabbar">
         {["Today", "Activity", "Profile"].map(t => (
@@ -200,7 +193,7 @@ function Messenger() {
     <form className="phone" onSubmit={e => (e.preventDefault(), send())}>
       <header>
         <span className="avatar">GH</span>
-        <div className="grow"><h5>Grace Hopper</h5><small className="muted">Active now</small></div>
+        <div className="grow"><Text as="h5" variant="label">Grace Hopper</Text><Text as="small" variant="small" muted>Active now</Text></div>
       </header>
       <div className="scroll thread">
         <span className="stamp">Today, 1:42 PM</span>
@@ -209,18 +202,18 @@ function Messenger() {
         ))}
       </div>
       <div className="composer">
-        <input className="input" placeholder="Message" aria-label="Message" value={draft} onChange={e => setDraft(e.target.value)} />
-        <button className="icon-btn primary" aria-label="Send"><Icon name="send" /></button>
+        <Input className="pill" placeholder="Message" aria-label="Message" value={draft} onChange={e => setDraft(e.target.value)} />
+        <IconButton icon="send" label="Send" kind="primary" />
       </div>
     </form>
   )
 }
 
 const Mobile = () => (
-  <div className="row">
+  <Row>
     <figure><figcaption>fitness tracker</figcaption><Fitness /></figure>
     <figure><figcaption>messenger</figcaption><Messenger /></figure>
-  </div>
+  </Row>
 )
 
 export const COMPOSITIONS: [string, FC][] = [

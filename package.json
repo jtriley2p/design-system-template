@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch preview/server.ts",
-    "check": "bun preview/check.ts"
+    "check": "bun preview/check.ts",
+    "gen:react": "bun templates/react/gen.ts"
   },
   "dependencies": {
     "react": "^19",
