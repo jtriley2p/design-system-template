@@ -3,7 +3,7 @@ import { createPortal } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { Icons, ROLES } from "../templates/react/src/components"
 import { COMPOSITIONS, DEMO_ROLES } from "./compositions"
-import { contract, CSS, cssVars, iconContract, parse, resolve, type Docs, type Err, type Token } from "./dtcg"
+import { contract, CSS, cssVars, fontFaces, iconContract, parse, resolve, type Docs, type Err, type Font, type Token } from "./dtcg"
 import type { IconData } from "./icons"
 import { IconSet, PRIMITIVES, Surfaces } from "./primitives"
 
@@ -17,6 +17,9 @@ function Shadow({ children }: { children: ReactNode }) {
   useEffect(() => void (root && (root.adoptedStyleSheets = [sheet])))
   return <div ref={host}>{root && createPortal(children, root)}</div>
 }
+// a shadow root ignores @font-face: the fonts are the document's, & the shadow roots use them from there
+const faces = new CSSStyleSheet()
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, faces]
 
 const PANGRAM = "Sphinx of black quartz, judge my vow"
 const TILES = new Set(["color", "gradient", "shadow", "border", "strokeStyle", "radius"])
@@ -118,7 +121,7 @@ function reveal(el: Element | null | undefined) {
 }
 
 function App() {
-  const [frame, setFrame] = useState<{ files: Record<string, string>; css: Record<string, string>; icons?: Record<string, IconData>; errors?: Err[] }>()
+  const [frame, setFrame] = useState<{ files: Record<string, string>; css: Record<string, string>; fonts?: Font[]; icons?: Record<string, IconData>; errors?: Err[] }>()
   const texts = frame?.files, icons = frame?.icons ?? {}, count = Object.keys(icons).length
   // the components' stylesheets then the preview's own, keyed by repo path
   const sheets = useMemo(() => Object.entries(frame?.css ?? {}), [frame])
@@ -145,6 +148,8 @@ function App() {
   }, [texts])
   const sys = useMemo(() => resolve(parsed.docs, inputs), [parsed, inputs])
   const vars = useMemo(() => cssVars(sys.tokens), [sys])
+  const fonts = fontFaces(frame?.fonts ?? [], f => `/fonts/${encodeURIComponent(f)}`)
+  useEffect(() => faces.replaceSync(fonts), [fonts])
   useEffect(() => sheet.replaceSync(`:host{${vars.map(([k, v]) => `${k}:${v}`).join(";")}}\n${sheets.map(s => s[1]).join("\n")}`), [vars, sheets])
   const errors = [...parsed.errors, ...sys.errors, ...(frame?.errors ?? [])]
   if (texts) {

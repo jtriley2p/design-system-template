@@ -1,7 +1,7 @@
 // dtcg 2025.10 (format + color + resolver). pure: parsed files in, flat resolved tokens out.
 // no fs, so it runs in bun & the browser.
 
-export type ErrCode = "json" | "resolver" | "input" | "ref" | "cycle" | "group" | "type" | "value" | "contract" | "icon" | "gen" | "internal"
+export type ErrCode = "json" | "resolver" | "input" | "ref" | "cycle" | "group" | "type" | "value" | "contract" | "icon" | "font" | "gen" | "internal"
 export type Err = { code: ErrCode; at: string; msg: string }
 export type Token = {
   name: string
@@ -120,6 +120,69 @@ export function contract(css: string, vars: [string, string][], at: string): Err
 /** icon roles the components in a file use that no icon resolves to */
 export const iconContract = (roles: readonly string[], icons: Record<string, unknown>, at: string): Err[] =>
   roles.filter(r => !icons[r]).map(r => ({ code: "contract", at, msg: `no icon resolves to ${r}` }))
+
+// --- fonts -----------------------------------------------------------------
+
+/** a file in design-system/assets/fonts/, named <Family>[-<weight>|-<min>-<max>][-italic].<woff2|woff|ttf|otf>:
+    a static face of one weight (100–900, default 400), or a variable one over a range (1–1000). static is [w, w] */
+export type Font = { family: string; weight: [number, number]; style: "normal" | "italic"; file: string }
+const FORMATS: Record<string, string> = { woff2: "woff2", woff: "woff", otf: "opentype", ttf: "truetype" }
+const ext = (file: string) => file.slice(file.lastIndexOf(".") + 1).toLowerCase()
+const W = "(1000|[1-9]\\d{0,2})"
+const FONT = new RegExp(`^(.+?)(?:-${W}-${W}|-([1-9]00))?(-italic)?\\.(woff2|woff|ttf|otf)$`, "i")
+export const variable = (f: Font) => f.weight[0] !== f.weight[1]
+
+/** a file name → its font, or undefined if it isn't one (a license, say) */
+export function fontOf(file: string): Font | undefined {
+  const m = file.match(FONT)
+  if (!m) return
+  const w = m[2] ? [Number(m[2]), Number(m[3])].sort((a, b) => a - b) : [Number(m[4] ?? 400), Number(m[4] ?? 400)]
+  return { family: m[1]!, weight: w as [number, number], style: m[5] ? "italic" : "normal", file }
+}
+
+/** fonts grouped by face (family, weight & style), each face's files smallest format first */
+export function faces(fonts: Font[]): Font[][] {
+  const out = new Map<string, Font[]>(), order = Object.keys(FORMATS)
+  for (const f of fonts) {
+    const k = `${f.family}\0${f.weight}\0${f.style}`
+    out.set(k, [...(out.get(k) ?? []), f])
+  }
+  return [...out.values()].map(fs => fs.sort((a, b) => order.indexOf(ext(a.file)) - order.indexOf(ext(b.file))))
+}
+
+/** an @font-face per face. `url` maps a file name to where it's served */
+export const fontFaces = (fonts: Font[], url: (file: string) => string) =>
+  faces(fonts)
+    .map(fs => {
+      const { family, weight, style } = fs[0]!
+      const src = fs.map(f => `url(${JSON.stringify(url(f.file))}) format("${FORMATS[ext(f.file)]}")`).join(", ")
+      return `@font-face { font-family: ${JSON.stringify(family)}; font-weight: ${[...new Set(weight)].join(" ")}; font-style: ${style}; font-display: swap; src: ${src}; }\n`
+    })
+    .join("")
+
+/** what's off between the font files & the tokens:
+    - a family no fontFamily or typography token names: a typo (names are case-sensitive), or a font nothing uses
+    - a family that mixes variable & static faces of one style: flutter picks between them by weight
+    - a typography token whose family has files but no face of its weight: it'd be synthesized */
+export function fontContract(fonts: Font[], tokens: Token[]): Err[] {
+  const errors: Err[] = []
+  const families = (t: Token): string[] => [(t.type === "typography" ? t.value?.fontFamily : t.type === "fontFamily" ? t.value : undefined) ?? []].flat()
+  const named = new Set(tokens.flatMap(families))
+  const by = Map.groupBy(fonts, f => f.family)
+  for (const [family, own] of by) {
+    const at = `assets/fonts/${own[0]!.file}`
+    if (!named.has(family)) errors.push({ code: "font", at, msg: `no fontFamily token names "${family}"` })
+    for (const style of ["normal", "italic"])
+      if (new Set(own.filter(f => f.style === style).map(variable)).size > 1) errors.push({ code: "font", at, msg: `"${family}" mixes variable & static ${style} faces: use one or the other` })
+  }
+  for (const t of tokens) {
+    if (t.type !== "typography") continue
+    const family = families(t)[0], own = family ? by.get(family) : undefined, w = Number(fontWeight(t.value?.fontWeight))
+    if (own && w && !own.some(f => f.style === "normal" && f.weight[0] <= w && w <= f.weight[1]))
+      errors.push({ code: "font", at: t.name, msg: `"${family}" has no file of weight ${w}: add one, or it's synthesized` })
+  }
+  return errors
+}
 
 // --- parse -----------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
-  "name": "basic design",
+  "name": "design system name",
   "version": "2025.10",
   "sets": {
     "primitive": { "sources": [{ "$ref": "primitive.tokens.json" }] },

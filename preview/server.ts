@@ -2,15 +2,15 @@
 // the css goes over sse rather than through the bundler so it hot-swaps into the shadow roots. the components' tsx is in
 // the page's import graph, so the bundler hot-reloads that.
 import { watch } from "node:fs"
-import { join } from "node:path"
+import { basename, join } from "node:path"
 import index from "./index.html"
-import { DIR, LIB, OWN, readCss, readFiles, ROOT } from "./files"
+import { DIR, FONTS, LIB, OWN, readCss, readFiles, readFonts, ROOT } from "./files"
 import { readIcons } from "./icons"
 
 type Client = ReadableStreamDefaultController<Uint8Array>
 const clients = new Set<Client>()
 const enc = new TextEncoder()
-const frame = async () => enc.encode(`data: ${JSON.stringify({ files: await readFiles(), css: await readCss(), ...(await readIcons()) })}\n\n`)
+const frame = async () => enc.encode(`data: ${JSON.stringify({ files: await readFiles(), css: await readCss(), fonts: await readFonts(), ...(await readIcons()) })}\n\n`)
 
 let timer: Timer | undefined
 const broadcast = () => {
@@ -41,6 +41,10 @@ try {
     development: { hmr: true, console: true },
     routes: {
       "/": index,
+      "/fonts/:file": async req => {
+        const file = Bun.file(join(DIR, FONTS, basename(req.params.file)))
+        return (await file.exists()) ? new Response(file) : new Response("no such font", { status: 404 })
+      },
       "/events": () => {
         let client: Client
         const stream = new ReadableStream<Uint8Array>({

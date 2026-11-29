@@ -4,8 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch preview/server.ts",
+    "dev:flutter": "bun preview/flutter.ts",
     "check": "bun preview/check.ts",
-    "gen:react": "bun templates/react/gen.ts"
+    "gen:react": "bun templates/react/gen.ts",
+    "gen:flutter": "bun templates/flutter/gen.ts",
+    "gen:skills": "bun templates/skills/gen.ts",
+    "test:flutter": "cd preview/flutter && flutter test"
   },
   "dependencies": {
     "react": "^19",

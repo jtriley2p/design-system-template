@@ -1,3 +1,11 @@
 node_modules
 .DS_Store
 dist
+
+# flutter: pub & build output, & the generated dart the template keeps a copy of
+.dart_tool
+pubspec.lock
+build
+templates/flutter/lib/src/*.g.dart
+preview/flutter/fonts/*
+!preview/flutter/fonts/.gitkeep
