@@ -2,6 +2,8 @@
 
 A design system template that generates UI libraries automatically.
 
+![Preview Dashboard](assets/preview.webp)
+
 ## Prerequisites
 
 - [bun](https://bun.com/) for the core loop & react library generation.
