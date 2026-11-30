@@ -20,14 +20,15 @@ tokens are [dtcg 2025.10](https://www.designtokens.org/tr/2025.10/) json in `des
 rules the resolver enforces:
 
 - every token needs a `$type`, its own or a parent group's
-- colors are `{ colorSpace, components, alpha? }` objects, not hex strings
-- dimensions are `{ value, unit }` with `px` or `rem`; durations use `ms` or `s`
-- alias with `"{group.token}"`; a later file replaces a token wholesale
+- colors are `{ colorSpace, components, alpha? }` objects, not hex strings; `alpha` is in `0`–`1`
+- dimensions are `{ value, unit }` with `px` or `rem`; durations use `ms` or `s`. a border's width, a shadow's blur & a duration (a transition's too, not its delay) can't be negative
+- alias with `"{group.token}"`, or a `"$ref": "#/group/token/$value"` pointer, which takes the target's type the same way; a later file replaces a token wholesale
+- two tokens can't share a css var: `space.1.5` & `space.1-5` are both `--space-1-5`, a `group` error
 - new token files must be listed in `system.resolver.json`
 
 ## icons
 
-components name icons by role (`close`, `search`, `warning`), never by a set's own name
+components name icons by role (`close`, `search`, `warning`), never by a set's own name. a role is lowercase letters, digits & dashes (`arrow-left`): any other, in the manifest or as a local svg's name, is an `icon` error
 
 - `design-system/assets/icons.json` — `set`: an [iconify](https://icon-sets.iconify.design/) set, default `lucide`; `icons`: role → that set's icon name
 - `design-system/assets/icons/<role>.svg` — a local svg; wins over the manifest for that role, & can add roles
@@ -76,7 +77,7 @@ files in `preview/`:
 
 `templates/shared.ts` holds what the generators share: the tokens each modifier moves (two modifiers moving one token is a `resolver` error), the guarded write & the build step.
 
-- `bun set-name "Acme UI"` (`templates/set-name.ts`) sets `name` in `system.resolver.json`. it must start w a letter; it lists packages left under the old name, w/o deleting them
+- `bun set-name "Acme UI"` (`templates/set-name.ts`) sets `name` in `system.resolver.json`. it must start w a letter & not be a word `dart pub` reserves for a package (`class`, `type`, `of`); it lists packages left under the old name, w/o deleting them
 - the template ships named `design system name`, the placeholder: generating refuses it w one `resolver` error until `name` in `system.resolver.json` is changed. the preview & `bun check` don't mind it
 - `packages/<target>/<name>/` is replaced whole on each run, & only if it holds the generator's `.generated` file. renaming the system leaves the old directory behind
 - a token or icon a template reads but the system doesn't resolve is a `contract` error, whichever generator runs: rename it in every template, or keep it
@@ -95,7 +96,7 @@ rules:
 
 - a component never imports its css or anything generated: the preview renders it straight from the template, w live tokens & icons
 - every element a component renders gets a `ui-` class; the reset in `base.css` keys on it
-- each modifier becomes a `data-<modifier>="<context>"` attribute that re-declares the tokens it moves
+- each modifier becomes a `data-<modifier>="<context>"` attribute that re-declares the tokens it moves. two modifiers w one attribute (`Theme A` & `theme-a`) is a `resolver` error, in `gen:react` & `gen:skills`
 - `dist/` is gitignored, here & for every generated library: after a clone, `bun gen:react` (or `bun run build` in the package) builds it
 
 the stylesheets are the contract between tokens & components. renaming or removing a token one reads is a `contract` error (in `bun check`, `bun gen:react` & on the page): rename the var there too, or keep the token.
@@ -120,7 +121,7 @@ what a token becomes: `a.b.c` is the field `aBC` of `UiTokens` (`color.bg.canvas
 - fontWeight → `FontWeight`; fontFamily → `List<String>`, css generics dropped (`monospace` becomes the platforms' own); typography → `TextStyle`
 - border → `BorderSide`; shadow → `List<BoxShadow>`; gradient → `LinearGradient`; strokeStyle → `String`
 
-what has no flutter form is a `gen` error on that token: a border that isn't `solid`, an `inset` shadow, two tokens w one field name (`space.1.5` & `space.15`), a name that is a dart keyword. the same goes for icon roles, modifiers & contexts.
+what has no flutter form is a `gen` error on that token: a border that isn't `solid`, an `inset` shadow, two tokens w one field name (`space.1.5` & `space.15`), a name that is a dart keyword, a token some context of a modifier lacks. the same goes for icon roles, modifiers & contexts; two modifiers w one dart name (`Theme` & `theme`) is a `resolver` error.
 
 rules:
 
@@ -136,6 +137,7 @@ the preview is `preview/flutter/`, a flutter web app that depends on the templat
 - `lib/main.dart` — the page: a button per modifier context, then every sample in a frame
 - `lib/primitives.dart`, `lib/compositions.dart` — the same samples as the react preview's `.tsx` files. keep the two in step
 - `test/smoke_test.dart` — `bun test:flutter`: the whole page lays out & paints in every context of every modifier, wide & narrow, & a few controls respond. the test font is wider than any real one, so a sample that only just fits fails here
+- `test/timegrid_test.dart` — `UiTimeGrid` cuts an event to `[from, to]` & doesn't build one outside it
 - `bun dev:flutter` (`preview/flutter.ts`) runs `flutter run -d web-server` & hot-reloads it on a save under `design-system/`, the template's `lib/` or the preview's. while `bun check` has errors it prints them & keeps the last good tokens
 
 ## skills
@@ -143,10 +145,10 @@ the preview is `preview/flutter/`, a flutter web app that depends on the templat
 `bun gen:skills` writes an agent skill to `packages/skills/<name>/` (`name` slugged: `acme-ui`). no build step.
 
 - `SKILL.md` — the skill's entry, filled from `templates/skills/SKILL.md`: each `{{key}}` from the system. a line whose keys are all empty is dropped; an unknown key is a `gen` error
-- `tokens.json` — token name → `type`, `value` (resolved dtcg) at the defaults, `contexts` that change it, `alias`, `description`; one per line
-- `tokens.css` — react's, w its `@font-face`s pointing at `fonts/`
+- `tokens.json` — token name → `type`, `value` (resolved dtcg) at the defaults, `contexts` that change it, `alias`, `description`; one per line. a token only some contexts have is listed too, its value `null` where it is absent
+- `tokens.css` — react's under the skill's own header, w its `@font-face`s pointing at `fonts/`
 - `icons/<role>.svg`, `fonts/` (the whole dir, licenses too), `specs/` (`design-system/specs/`, if any)
-- the skill's `description` names the system & adds the resolver's own `description`, if set
+- the skill's `description` names the system, adds the resolver's own `description`, if set, & says what it bundles: fonts only if there are any
 - `emit.ts` — pure: resolved tokens & icons → the files. `gen.ts` — the cli: check, emit, copy
 
 keep `SKILL.md` very short: what each file holds & a few rules. the data is in the files

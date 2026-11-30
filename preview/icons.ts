@@ -1,7 +1,7 @@
 // icons by role. a local design-system/assets/icons/<role>.svg wins; else assets/icons.json maps the role
 // to an icon of its iconify set (node_modules/@iconify-json/<set>). reads fs: bun only.
 import { join } from "node:path"
-import type { Err } from "./dtcg"
+import { isObj, type Err } from "./dtcg"
 import { DIR } from "./files"
 
 export type IconData = { viewBox: string; body: string; from: string }
@@ -9,6 +9,9 @@ type Obj = Record<string, any>
 
 export const MANIFEST = "assets/icons.json"
 const LOCAL = "assets/icons"
+// a role names files & identifiers in every package
+const ROLE = /^[a-z][a-z0-9-]*$/
+const BAD_ROLE = `a role is lowercase letters, digits & dashes, e.g. "arrow-left"`
 const ROOT_ONLY = /^(xmlns|xml:|aria-|data-|(width|height|viewBox|class|id|version|role|x|y|preserveAspectRatio)$)/
 
 const sets = new Map<string, Obj>()
@@ -39,17 +42,19 @@ type Icons = Record<string, IconData>
 
 /** fill in the manifest's roles that no local svg took */
 async function fromSet(icons: Icons, err: (msg: string) => void) {
-  // bad json keeps the last good manifest; dtcg's parse() reports it
+  // bad json, or a root that isn't an object, keeps the last good manifest; dtcg's parse() reports it
   const text = await Bun.file(join(DIR, MANIFEST)).text().catch(() => "{}")
   try {
-    last = JSON.parse(text)
+    const json = JSON.parse(text)
+    if (isObj(json)) last = json
   } catch {}
-  const map = last?.icons ?? {}
-  if (typeof map !== "object" || Array.isArray(map)) return err(`"icons" must map roles to icon names`)
-  const todo = Object.entries(map).filter(([role]) => !icons[role])
+  // no "icons" is no roles: local svgs alone are a set
+  const map = "icons" in last ? last.icons : {}
+  if (!isObj(map)) return err(`"icons" must map roles to icon names`)
+  const todo = Object.entries(map).filter(([role]) => (ROLE.test(role) || err(`${JSON.stringify(role)}: ${BAD_ROLE}`)) && !icons[role])
   if (!todo.length) return
 
-  const name = last?.set
+  const name = last.set
   if (typeof name !== "string" || !/^[a-z0-9-]+$/.test(name)) return err(`"set" must name an iconify set, e.g. "lucide"`)
   const set = await loadSet(name)
   if (!set) return err(`set "${name}" isn't installed: bun add -d @iconify-json/${name}`)
@@ -84,7 +89,8 @@ export async function readIcons(): Promise<{ icons: Icons; errors: Err[] }> {
     for (const f of files.sort()) {
       const at = `${LOCAL}/${f}`
       const svg = parseSvg(await Bun.file(join(DIR, at)).text().catch(() => ""))
-      if (svg) icons[f.slice(0, -4)] = { ...svg, from: at }
+      if (!ROLE.test(f.slice(0, -4))) err(at, BAD_ROLE)
+      else if (svg) icons[f.slice(0, -4)] = { ...svg, from: at }
       else err(at, "not an svg w a viewBox (or width & height) & content")
     }
     await fromSet(icons, msg => err(MANIFEST, msg))

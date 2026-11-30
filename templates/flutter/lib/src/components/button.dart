@@ -81,7 +81,7 @@ class UiIconButton extends StatelessWidget {
         child: UiBox(
           padding: EdgeInsets.all((primary ? ui.space2 : ui.space1) + 1),
           decoration: BoxDecoration(
-            color: states.contains(WidgetState.hovered) ? uiMix(bg, ui.colorTextDefault, 0.14) : bg,
+            color: !states.contains(WidgetState.hovered) ? bg : (primary ? ui.colorAccentHover : uiMix(bg, ui.colorTextDefault, 0.14)),
             borderRadius: BorderRadius.circular(radius),
           ),
           child: UiIcon(icon, color: primary ? ui.colorTextOnAccent : ui.colorTextMuted),

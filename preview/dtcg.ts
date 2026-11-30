@@ -18,7 +18,7 @@ export type System = { name?: string; tokens: Token[]; modifiers: Modifier[]; er
 export type Docs = Record<string, Obj>
 type Obj = Record<string, any>
 
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v)
+export const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v)
 const isToken = (n: Obj) => "$value" in n || (typeof n.$ref === "string" && n.$ref.includes("/$value"))
 const num = (v: unknown): v is number => typeof v === "number"
 
@@ -27,6 +27,8 @@ const num = (v: unknown): v is number => typeof v === "number"
 type Css = (v: any) => string | undefined
 const join = (...parts: (string | undefined)[]) => (parts.includes(undefined) ? undefined : parts.filter(Boolean).join(" "))
 const unit = (...units: string[]): Css => v => (num(v?.value) && units.includes(v.unit) ? `${v.value}${v.unit}` : undefined)
+/** `one`, where a negative has no meaning: a border's width, a shadow's blur, a duration */
+const min0 = (one: Css): Css => v => (v?.value >= 0 ? one(v) : undefined)
 
 const SPACES = "srgb srgb-linear hsl hwb lab lch oklab oklch display-p3 a98-rgb prophoto-rgb rec2020 xyz-d65 xyz-d50".split(" ")
 const pct = (c: number | "none") => (c === "none" ? c : `${c}%`)
@@ -34,7 +36,7 @@ const byte = (c: number) => Math.round(c * 255).toString(16).padStart(2, "0")
 
 const color: Css = v => {
   const s = v?.colorSpace, c = v?.components, a = v?.alpha ?? 1
-  if (!SPACES.includes(s) || !Array.isArray(c) || c.length !== 3 || !c.every(x => num(x) || x === "none") || !num(a)) return
+  if (!SPACES.includes(s) || !Array.isArray(c) || c.length !== 3 || !c.every(x => num(x) || x === "none") || !num(a) || a < 0 || a > 1) return
   const alpha = a < 1 ? ` / ${a}` : ""
   if (s === "srgb" && c.every(x => x >= 0 && x <= 1)) return `#${c.map(byte).join("")}${a < 1 ? byte(a) : ""}`
   if (s === "hsl" || s === "hwb") return `${s}(${c[0]} ${pct(c[1])} ${pct(c[2])}${alpha})`
@@ -57,7 +59,8 @@ const fontFamily: Css = v => {
   return list.map(f => (/^[\w-]+$/.test(f) ? f : JSON.stringify(f))).join(", ")
 }
 const dimension = unit("px", "rem")
-const duration = unit("ms", "s")
+const time = unit("ms", "s") // a transition's delay may be negative
+const duration = min0(time)
 const cubicBezier: Css = v =>
   Array.isArray(v) && v.length === 4 && v.every(num) && [v[0], v[2]].every(x => x >= 0 && x <= 1)
     ? `cubic-bezier(${v.join(", ")})`
@@ -78,10 +81,10 @@ export const CSS: Record<string, Css> = {
   cubicBezier,
   strokeStyle,
   number: v => (num(v) ? String(v) : undefined),
-  border: v => join(dimension(v?.width), strokeStyle(v?.style), color(v?.color)),
-  transition: v => join(duration(v?.duration), cubicBezier(v?.timingFunction), duration(v?.delay)),
+  border: v => join(min0(dimension)(v?.width), strokeStyle(v?.style), color(v?.color)),
+  transition: v => join(duration(v?.duration), cubicBezier(v?.timingFunction), time(v?.delay)),
   shadow: v =>
-    list(v, s => join(s?.inset ? "inset" : "", dimension(s?.offsetX), dimension(s?.offsetY), dimension(s?.blur), dimension(s?.spread), color(s?.color))),
+    list(v, s => join(s?.inset ? "inset" : "", dimension(s?.offsetX), dimension(s?.offsetY), min0(dimension)(s?.blur), dimension(s?.spread), color(s?.color))),
   gradient: v => {
     const stops = Array.isArray(v) ? list(v, s => (num(s?.position) ? join(color(s.color), `${s.position * 100}%`) : undefined)) : undefined
     return stops && `linear-gradient(90deg, ${stops})`
@@ -279,6 +282,11 @@ const unescape = (s: string) => s.replace(/~1/g, "/").replace(/~0/g, "~")
 /** "{a.b}" or "#/a/b" → ["a", "b"] */
 const segs = (ref: string) => (ref.startsWith("#") ? ref.slice(1).split("/").slice(1).map(unescape) : ref.replace(/^\{|\}$/g, "").split("."))
 const dig = (root: any, path: string[]) => path.reduce((n, k) => n?.[k], root)
+/** "#/a/b/$value" → "a.b": a pointer to a token's whole $value is an alias of it, type included */
+const whole = (ref: unknown) => {
+  const s = typeof ref === "string" && ref.startsWith("#/") ? segs(ref) : []
+  return s.length > 1 && s.indexOf("$value") === s.length - 1 ? s.slice(0, -1).join(".") : undefined
+}
 /** an unresolved ref anywhere inside a resolved value */
 const holes = (v: unknown): boolean => v === undefined || (Array.isArray(v) ? v.some(holes) : isObj(v) && Object.values(v).some(holes))
 
@@ -330,7 +338,7 @@ function build(docs: Docs, inputs: Record<string, string>, errors: Err[]): Syste
     const next = [...stack, target]
     const { node } = raw
     const src = "$value" in node ? node.$value : { $ref: node.$ref }
-    const alias = typeof src === "string" ? ALIAS.exec(src)?.[1] : undefined
+    const alias = typeof src === "string" ? ALIAS.exec(src)?.[1] : whole(src?.$ref)
     const to = alias ? get(alias, target, next) : undefined
     const value = alias ? to?.value : val(src, target, next)
     const type = raw.type ?? to?.type
@@ -370,7 +378,15 @@ function build(docs: Docs, inputs: Record<string, string>, errors: Err[]): Syste
   }
 
   for (const key of raws.keys()) get(key, key, [])
-  return { name, tokens: [...raws.keys()].map(k => done.get(k)!).filter(Boolean), modifiers, errors }
+  const tokens = [...raws.keys()].map(k => done.get(k)!).filter(Boolean)
+  // two tokens w one css var (space.1.5 & space.1-5): the later declaration would win
+  const vars = new Map<string, string>()
+  for (const t of tokens)
+    for (const v of [varName(t), ...(t.type === "typography" ? [`${varName(t)}-letter-spacing`] : [])]) {
+      if (vars.has(v)) err("group", t.name, `its css var, ${v}, is ${vars.get(v)}'s too`)
+      else vars.set(v, t.name)
+    }
+  return { name, tokens, modifiers, errors }
 }
 
 /** resolve parsed docs (keyed by path relative to design-system/) for one set of modifier inputs. never throws. */

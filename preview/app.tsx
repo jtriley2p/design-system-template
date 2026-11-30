@@ -3,7 +3,7 @@ import { createPortal } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { Icons, ROLES } from "../templates/react/src/components"
 import { COMPOSITIONS, DEMO_ROLES } from "./compositions"
-import { contract, CSS, cssVars, fontFaces, iconContract, parse, resolve, type Docs, type Err, type Font, type Token } from "./dtcg"
+import { contract, CSS, cssVars, fontContract, fontFaces, iconContract, parse, resolve, type Docs, type Err, type Font, type Token } from "./dtcg"
 import type { IconData } from "./icons"
 import { IconSet, PRIMITIVES, Surfaces } from "./primitives"
 
@@ -14,7 +14,7 @@ const sheet = new CSSStyleSheet()
 function Shadow({ children }: { children: ReactNode }) {
   const [root, setRoot] = useState<ShadowRoot>()
   const host = useCallback((el: HTMLDivElement | null) => void (el && setRoot(el.shadowRoot ?? el.attachShadow({ mode: "open" }))), [])
-  useEffect(() => void (root && (root.adoptedStyleSheets = [sheet])))
+  useEffect(() => void (root && (root.adoptedStyleSheets = [sheet])), [root])
   return <div ref={host}>{root && createPortal(children, root)}</div>
 }
 // a shadow root ignores @font-face: the fonts are the document's, & the shadow roots use them from there
@@ -151,7 +151,13 @@ function App() {
   const fonts = fontFaces(frame?.fonts ?? [], f => `/fonts/${encodeURIComponent(f)}`)
   useEffect(() => faces.replaceSync(fonts), [fonts])
   useEffect(() => sheet.replaceSync(`:host{${vars.map(([k, v]) => `${k}:${v}`).join(";")}}\n${sheets.map(s => s[1]).join("\n")}`), [vars, sheets])
-  const errors = [...parsed.errors, ...sys.errors, ...(frame?.errors ?? [])]
+  // font errors against every context, as `bun check` has them: a family any one context names is named. one per token
+  const fontErrors = useMemo(() => {
+    const base = resolve(parsed.docs)
+    const all = [base, ...base.modifiers.flatMap(m => m.contexts.map(c => resolve(parsed.docs, { [m.name]: c })))]
+    return [...new Map(fontContract(frame?.fonts ?? [], all.flatMap(s => s.tokens)).map(e => [e.at + e.msg, e])).values()]
+  }, [parsed, frame])
+  const errors = [...parsed.errors, ...sys.errors, ...(frame?.errors ?? []), ...fontErrors]
   if (texts) {
     for (const [at, css] of sheets) errors.push(...contract(css, vars, at))
     errors.push(...iconContract(ROLES, icons, "templates/react/src/components/Icon.tsx"), ...iconContract(DEMO_ROLES, icons, "preview/compositions.tsx"))

@@ -31,16 +31,20 @@ const rule = (selector: string, decls: Decl[]) => (decls.length ? `${selector} {
 const scheme = (context?: string): Decl[] => (context === "light" || context === "dark" ? [["color-scheme", context]] : [])
 
 /** an @font-face per font face, then :root holds every token w each modifier at its default. [data-<modifier>="<context>"] re-declares the tokens that
-    modifier moves, so it can be set on any element, in any nesting. two modifiers moving one token is an error. */
-export function tokensCss({ base, modifiers, contexts, fonts, at }: Pick<Input, "base" | "modifiers" | "contexts" | "fonts" | "at">): { css: string; errors: Err[] } {
+    modifier moves, so it can be set on any element, in any nesting. two modifiers moving one token, or w one attribute, is an error.
+    `note` is the header: the skill's tokens.css is this too, under its own. */
+export function tokensCss({ base, modifiers, contexts, fonts, at }: Pick<Input, "base" | "modifiers" | "contexts" | "fonts" | "at">, note = NOTE): { css: string; errors: Err[] } {
   const { moved, errors } = moves(base, modifiers, contexts, cssVars, at)
   let css = fontFaces(fonts, f => `./fonts/${f}`) + rule(":root", [...cssVars(base), ...scheme(modifiers.map(pick).find(c => scheme(c).length))])
+  const attrs = new Map<string, string>() // data- attribute → the modifier that has it
   for (const m of moved) {
-    const attr = slug(m.modifier.name)
+    const attr = slug(m.modifier.name), twin = attrs.get(attr)
     if (!attr) errors.push({ code: "resolver", at, msg: `modifier "${m.modifier.name}" needs a letter or digit in its name: it becomes the data- attribute` })
+    else if (twin) errors.push({ code: "resolver", at, msg: `modifiers "${twin}" & "${m.modifier.name}" both become the attribute data-${attr}: rename one` })
+    else attrs.set(attr, m.modifier.name)
     for (const c of m.contexts) css += rule(`[data-${attr}=${JSON.stringify(c.name)}]`, [...m.keys.map((k): Decl => [k, c.values.get(k) ?? "initial"]), ...scheme(c.name)])
   }
-  return { css: `/* ${NOTE} */\n${css}`, errors }
+  return { css: `/* ${note} */\n${css}`, errors }
 }
 
 function tokensTs({ base, modifiers }: Pick<Input, "base" | "modifiers">) {

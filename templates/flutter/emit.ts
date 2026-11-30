@@ -42,6 +42,10 @@ export const snake = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g,
 export const field = (t: Token) => camel(t.path.filter(p => p !== "$root"))
 /** why a name can't be a dart identifier here, if it can't */
 const unusable = (id: string) => (!/^[a-z][a-zA-Z0-9]*$/.test(id) ? "must start w a letter" : RESERVED.has(id) ? "is a dart keyword" : MEMBERS.has(id) ? "is taken by the class" : undefined)
+/** the keywords `dart pub` lets a package be named for, as one of each exists. it refuses the rest, & `inline` (reservedWords in pub's utils.dart) */
+const PUB_ALLOWS = new Set("async base dynamic extension factory get show static sync typedef when".split(" "))
+/** whether `dart pub` refuses a package of this name, a system's in snake case, as a reserved word */
+export const reservedByPub = (id: string) => id === "inline" || (RESERVED.has(id) && !PUB_ALLOWS.has(id))
 
 // --- values ----------------------------------------------------------------
 
@@ -144,6 +148,8 @@ export function iconContract(text: string, icons: Record<string, unknown>, at: s
 // --- files -----------------------------------------------------------------
 
 const doc = (text: string | undefined, indent = "  ") => (text ? `${indent}/// ${text.replace(/\s+/g, " ")}\n` : "")
+/** the enum value of a context to show a modifier in: one that isn't its default, if it has another */
+const shown = (m: Modifier) => camel([m.contexts.find(c => c !== pick(m)) ?? pick(m)!])
 
 function tokensDart({ base, modifiers, contexts, taken, at }: Input, keys: Keys): { text: string; errors: Err[] } {
   const errors: Err[] = []
@@ -159,13 +165,22 @@ function tokensDart({ base, modifiers, contexts, taken, at }: Input, keys: Keys)
     else fields.push({ name, type: TYPES[t.type]!, expr, t })
     seen.set(name, twin ?? t.name)
   }
+  // a field is declared from the defaults & isn't nullable: a token one context of a modifier lacks has no value to move to, or from
+  for (const m of modifiers) {
+    const own = contexts.filter(c => c.modifier === m.name)
+    for (const name of new Set([base, ...own.map(c => c.tokens)].flat().filter(t => t.css).map(t => t.name)))
+      for (const c of own)
+        if (!c.tokens.some(t => t.name === name)) err("gen", name, `the "${m.name}" modifier's "${c.context}" context has no such token: a field of UiTokens needs a value in every context`)
+  }
 
   const { moved, errors: clashes } = moves(base, modifiers, contexts, ts => decls(ts, keys), at)
   errors.push(...clashes)
   const mods = moved.map(m => {
     const param = camel([m.modifier.name]), type = `Ui${pascal(m.modifier.name)}`, bad = unusable(param)
+    const twin = moved.find(o => camel([o.modifier.name]) === param)!
     if (bad || ["key", "child", "tokens"].includes(param)) err("resolver", at, `modifier "${m.modifier.name}" ${bad ?? "is taken by the widget"}: it becomes a parameter of Ui`)
     else if (taken.includes(type) || ["Ui", "UiTokens", "UiIcons"].includes(type)) err("resolver", at, `modifier "${m.modifier.name}" becomes the enum ${type}, which a component already declares`)
+    else if (twin !== m) err("resolver", at, `modifiers "${twin.modifier.name}" & "${m.modifier.name}" both become the parameter ${param} of Ui: rename one`)
     const names = m.contexts.map(c => camel([c.name]))
     m.contexts.forEach((c, i) => {
       const why = unusable(names[i]!) ?? (names.indexOf(names[i]!) < i ? "is another context's too" : undefined)
@@ -228,7 +243,7 @@ ${fields.map(f => `    ${f.name},\n`).join("")}  ]);
 }
 ${enums}
 /// puts the tokens in scope for everything inside. each modifier it sets moves that modifier's tokens & leaves the
-/// rest as they are above it, so it nests: \`Ui(${mods[0] ? `${mods[0].param}: ${mods[0].type}.${mods[0].names.at(-1)}, ` : ""}child: …)\`
+/// rest as they are above it, so it nests: \`Ui(${mods[0] ? `${mods[0].param}: ${mods[0].type}.${shown(mods[0].modifier)}, ` : ""}child: …)\`
 class Ui extends StatelessWidget {
   const Ui({super.key, this.tokens, ${mods.map(m => `this.${m.param}, `).join("")}required this.child});
 
@@ -311,7 +326,7 @@ const pubspec = ({ id, name, pubspec: text }: Input, fonts: string) => {
 }
 
 function readme({ name, id, modifiers, icons, fonts, components }: Input) {
-  const m = modifiers[0], set = m ? `\n  ${camel([m.name])}: Ui${pascal(m.name)}.${camel([m.contexts.find(c => c !== pick(m)) ?? pick(m)!])},` : ""
+  const m = modifiers[0], set = m ? `\n  ${camel([m.name])}: Ui${pascal(m.name)}.${shown(m)},` : ""
   return `# ${name}
 
 this design system as flutter widgets. ${NOTE}

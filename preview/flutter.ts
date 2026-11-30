@@ -31,9 +31,10 @@ async function serve(): Promise<number> {
     restart ||= fonts
     clearTimeout(timer)
     timer = setTimeout(async () => {
-      if (stale) await sync()
-      const key = restart ? "R" : "r"
+      // cleared before the sync, so a save that lands during it is synced by the next timer
+      const dirty = stale, key = restart ? "R" : "r"
       stale = restart = false
+      if (dirty) await sync()
       try {
         app.stdin.write(key)
         app.stdin.flush()
@@ -41,7 +42,7 @@ async function serve(): Promise<number> {
     }, 100)
   }
   try {
-    watch(DIR, { recursive: true }, (_, file) => reload(true, !!file?.startsWith(FONTS)))
+    watch(DIR, { recursive: true }, (_, file) => reload(true, file === FONTS || !!file?.startsWith(`${FONTS}/`)))
     // the generated dart is sync()'s own write: the reload that follows it covers it
     for (const dir of SOURCES) watch(join(ROOT, dir), { recursive: true }, (_, file) => file?.endsWith(".dart") && !file.endsWith(".g.dart") && reload(false))
   } catch (e) {

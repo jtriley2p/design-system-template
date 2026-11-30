@@ -149,7 +149,7 @@ function Fitness() {
         </div>
         <Grid cols={3} gap={2}>
           {[["Energy", "412 kcal"], ["Distance", "5.6 km"], ["Active", "48 min"]].map(([label, value]) => (
-            <Card key={label} fluid flush className="stat" style={{ padding: "var(--space-3)" }}>
+            <Card key={label} fluid flush className="stat">
               <Text as="small" variant="small" muted>{label}</Text>
               <span>{value}</span>
             </Card>
@@ -202,7 +202,7 @@ function Messenger() {
         ))}
       </div>
       <div className="composer">
-        <Input className="pill" placeholder="Message" aria-label="Message" value={draft} onChange={e => setDraft(e.target.value)} />
+        <Input placeholder="Message" aria-label="Message" value={draft} onChange={e => setDraft(e.target.value)} />
         <IconButton icon="send" label="Send" kind="primary" />
       </div>
     </form>

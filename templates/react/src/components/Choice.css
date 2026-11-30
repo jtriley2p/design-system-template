@@ -103,5 +103,6 @@
     border: 2px solid var(--color-bg-surface);
     border-radius: var(--radius-full);
     background: var(--_tone);
+    box-shadow: var(--shadow-sm);
   }
 }

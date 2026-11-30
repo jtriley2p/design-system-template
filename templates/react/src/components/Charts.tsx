@@ -40,7 +40,7 @@ export function BarChart({ title, data, w = 340, h = 200, unit = "", format = sh
     <svg className="ui-chart" viewBox={`0 0 ${w} ${h}`} style={{ maxWidth: w }} role="img" aria-label={title}>
       <Ticks max={max} w={w} y={y} format={format} />
       {data.map(([label, v], i) => {
-        const x = l + band * i + (band - bw) / 2, peakY = y(v), c = Math.max(0, Math.min(4, y(0) - peakY))
+        const x = l + band * i + (band - bw) / 2, peakY = y(v), c = Math.max(0, Math.min(4, bw / 2, y(0) - peakY))
         return (
           <g key={i} className="ui-mark">
             <path className="ui-bar" d={`M${x},${y(0)}V${peakY + c}q0,${-c} ${c},${-c}h${bw - 2 * c}q${c},0 ${c},${c}V${y(0)}z`} />

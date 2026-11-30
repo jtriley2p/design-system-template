@@ -6,7 +6,7 @@ import { check, lines } from "../../preview/check"
 import type { Err } from "../../preview/dtcg"
 import { DIR, FLUTTER_LIB, FONTS, ROOT } from "../../preview/files"
 import { report, run, unnamed, write } from "../shared"
-import { emit, snake } from "./emit"
+import { emit, reservedByPub, snake } from "./emit"
 
 const HERE = "templates/flutter"
 /** the generated dart the template keeps its own (gitignored) copy of: w/o it the widgets don't compile */
@@ -34,6 +34,7 @@ export async function make() {
   const errors = [...sys.errors], at = sys.resolver ?? "design-system/"
   const name = sys.base.name ?? "", id = snake(name)
   if (!/^[a-z]/.test(id)) errors.push({ code: "resolver", at, msg: `needs a "name" that starts w a letter: it names the package` })
+  else if (reservedByPub(id)) errors.push({ code: "resolver", at, msg: `"name" can't be "${name}": it names the package, & \`dart pub\` reserves "${id}"` })
 
   const pubspec = await Bun.file(join(ROOT, HERE, "pubspec.yaml")).text().catch(() => "")
   const barrel = await Bun.file(join(ROOT, HERE, "lib/ui.dart")).text().catch(() => "")

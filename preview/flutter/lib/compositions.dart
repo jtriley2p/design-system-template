@@ -332,10 +332,10 @@ Widget _phone(UiTokens ui, {required List<Widget> header, required Widget body, 
   ),
 );
 
-Widget _titles(String title, String under) => Column(
+Widget _titles(String title, String under, {UiTextVariant variant = UiTextVariant.label}) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
-    UiText(title, variant: UiTextVariant.label),
+    UiText(title, variant: variant),
     UiText(under, variant: UiTextVariant.small, muted: true),
   ],
 );
@@ -396,7 +396,7 @@ Widget _fitness(BuildContext context) {
                   child: Row(
                     spacing: ui.space3,
                     children: [
-                      Expanded(child: _titles(name, detail)),
+                      Expanded(child: _titles(name, detail, variant: UiTextVariant.body)),
                       UiText(time, variant: UiTextVariant.small, muted: true),
                     ],
                   ),

@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { lines } from "../preview/check"
 import type { Err } from "../preview/dtcg"
 import { DIR, ROOT } from "../preview/files"
-import { snake } from "./flutter/emit"
+import { reservedByPub, snake } from "./flutter/emit"
 import { report, slug, unnamed } from "./shared"
 
 const RESOLVER = "tokens/system.resolver.json"
@@ -20,8 +20,9 @@ async function setName(name: string): Promise<{ errors: Err[]; summary?: string 
   const bad = (msg: string): Err => ({ code: "input", at: "set-name", msg })
   if (!name) return { errors: [bad(`no name given: bun set-name "Acme UI"`)] }
   if (unnamed(name).length) return { errors: [bad(`"${name}" is the placeholder: pick another`)] }
-  // flutter's rule, the strictest: it also leaves react & skills a non-empty name
+  // flutter's rules, the strictest: the first also leaves react & skills a non-empty name
   if (!/^[a-z]/.test(snake(name))) return { errors: [bad(`"${name}" needs to start w a letter: it names the packages`)] }
+  if (reservedByPub(snake(name))) return { errors: [bad(`"${name}" can't name the flutter package: \`dart pub\` reserves "${snake(name)}"`)] }
 
   const file = Bun.file(join(DIR, RESOLVER))
   const text = await file.text()

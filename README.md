@@ -1,6 +1,6 @@
-# `<template>` design systme
+# `<template>` design system
 
-A design system tepmlate that generates UI libraries automatically.
+A design system template that generates UI libraries automatically.
 
 ## Prerequisites
 
@@ -89,7 +89,7 @@ To consume the library, the two best ways would be to either publish it to a rem
 
 First, decide what package directory to use.
 
-> Note: We'll use `~/.pkg/` as the packages' directories for this example.
+> Note: We'll use `~/.pkgs/` as the packages' directories for this example.
 
 
 To make the library accessible to other projects on the machine:

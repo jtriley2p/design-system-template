@@ -5,7 +5,7 @@ type CardProps = { as?: "div" | "form" | "section" | "article"; header?: ReactNo
 
 /** a raised surface: optional `header` & `footer` around a padded body. `fluid` fills its container instead of the
     default width; `flush` drops the body's padding, for content that runs edge to edge (a table). */
-export const Card = ({ as: As = "div", header, footer, fluid, flush, className, children, ...p }: CardProps & Omit<HTMLAttributes<HTMLElement>, "title">) => (
+export const Card = ({ as: As = "div", header, footer, fluid, flush, className, children, ...p }: CardProps & HTMLAttributes<HTMLElement>) => (
   <As {...p} className={cx("ui-card", fluid && "ui-card-fluid", className)}>
     {header && <header className="ui-card-header">{header}</header>}
     {flush ? children : <div className="ui-card-body">{children}</div>}

@@ -56,7 +56,7 @@ function labToXyz([l, a, b]: V3): V3 {
 const oklabToXyz = (lab: V3) => mul(XYZ_LMS, mul(LAB_LMS, lab).map(x => x ** 3) as V3)
 const xyzToOklab = (xyz: V3) => mul(OKLAB, mul(LMS, xyz).map(Math.cbrt) as V3)
 const rgb = (m: M3, linear: (x: number) => number) => (c: V3) => mul(m, c.map(linear) as V3)
-const hue = (c: V3): V3 => [c[0], c[1], ((c[2] % 360) + 360) % 360]
+const hue = (c: V3): V3 => [((c[0] % 360) + 360) % 360, c[1], c[2]]
 
 /** each dtcg color space → xyz d65 */
 const TO_XYZ: Record<string, (c: V3) => V3> = {

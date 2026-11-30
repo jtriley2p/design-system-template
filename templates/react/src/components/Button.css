@@ -20,7 +20,8 @@
   .ui-icon-btn:hover:not(:disabled) {
     background: color-mix(in oklch, var(--_bg), var(--color-text-default) 14%);
   }
-  .ui-btn-primary:hover:not(:disabled) {
+  .ui-btn-primary:hover:not(:disabled),
+  .ui-icon-btn-primary:hover:not(:disabled) {
     background: var(--color-accent-hover);
   }
   .ui-btn-secondary {
@@ -43,7 +44,8 @@
   .ui-btn-block {
     width: 100%;
   }
-  .ui-btn:disabled {
+  .ui-btn:disabled,
+  .ui-icon-btn:disabled {
     opacity: 0.45;
   }
   .ui-icon-btn {

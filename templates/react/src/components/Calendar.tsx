@@ -57,7 +57,8 @@ export function Calendar({ month, value, onChange, onMonth, compact, prevLabel =
   )
 }
 
-/** `days` as columns against the hours `from` to `to`, events placed by their start & end */
+/** `days` as columns against the hours `from` to `to`, events placed by their start & end: cut off at either edge,
+    & left out when wholly outside */
 export function TimeGrid({ days, from = 8, to = 18, events = [], today = new Date(), locale, className }: Common & { days: Date[]; from?: number; to?: number }) {
   const hours = Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i)
   return (
@@ -75,9 +76,11 @@ export function TimeGrid({ days, from = 8, to = 18, events = [], today = new Dat
         {days.map(d => (
           <div key={+d} className="ui-daycol">
             {on(events, d).map((e, i) => {
-              const start = e.start.getHours() + e.start.getMinutes() / 60 - from, length = (+e.end - +e.start) / 36e5
+              const at = e.start.getHours() + e.start.getMinutes() / 60
+              const start = Math.max(from, at), end = Math.min(to, at + (+e.end - +e.start) / 36e5)
+              if (at >= to || end <= from) return null
               return (
-                <div key={i} className="ui-block" style={{ top: `calc(var(--_h) * ${start} + 1px)`, height: `calc(var(--_h) * ${length} - 2px)` }}>
+                <div key={i} className="ui-block" style={{ top: `calc(var(--_h) * ${start - from} + 1px)`, height: `calc(var(--_h) * ${end - start} - 2px)` }}>
                   <b>{e.title}</b>
                   <span>{time(e.start, locale)}</span>
                 </div>

@@ -198,8 +198,8 @@ figure {
   flex: 1;
   text-align: center;
 }
-.pill {
-  border-radius: var(--radius-full);
+.phone .stat {
+  padding: var(--space-3);
 }
 .hero {
   position: relative;

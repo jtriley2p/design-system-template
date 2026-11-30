@@ -199,7 +199,7 @@ class UiCalendar extends StatelessWidget {
   }
 }
 
-/// `days` as columns against the hours `from` to `to`, events placed by their start & end
+/// `days` as columns against the hours `from` to `to`, events placed by their start & end: cut off at either edge, & left out when wholly outside
 class UiTimeGrid extends StatelessWidget {
   const UiTimeGrid({super.key, required this.days, this.from = 8, this.to = 18, this.events = const [], this.today, this.locale});
 
@@ -215,11 +215,12 @@ class UiTimeGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = Ui.of(context), today = this.today ?? DateTime.now(), hours = to > from ? to - from : 0;
-    Widget block(UiCalEvent e) {
-      final start = e.start.hour + e.start.minute / 60 - from, length = e.end.difference(e.start).inMinutes / 60;
-      final height = _hour * length - 2;
+    Widget? block(UiCalEvent e) {
+      final start = e.start.hour + e.start.minute / 60 - from, end = start + e.end.difference(e.start).inMinutes / 60;
+      if (end <= 0 || start >= hours) return null;
+      final top = _hour * start.clamp(0, hours), height = _hour * end.clamp(0, hours) - top - 2;
       return Positioned(
-        top: _hour * start + 1,
+        top: top + 1,
         left: 2,
         right: 2,
         height: height < 0 ? 0 : height,
@@ -307,7 +308,7 @@ class UiTimeGrid extends StatelessWidget {
                     decoration: BoxDecoration(border: Border(left: ui.borderDefault)),
                     child: CustomPaint(
                       painter: _HourLines(ui.colorBorderDefault, _hour),
-                      child: Stack(clipBehavior: Clip.none, children: [for (final e in _on(events, d)) block(e)]),
+                      child: Stack(children: [for (final e in _on(events, d)) ?block(e)]),
                     ),
                   ),
                 ),
