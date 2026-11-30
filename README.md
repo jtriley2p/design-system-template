@@ -65,6 +65,10 @@ Open `http://localhost:3000` and talk through design details with your coding ag
 
 > Note: **You have to give it a name before generating the libraries!**
 
+```sh
+bun set-name "Acme UI"
+```
+
 ### React Library Generation
 
 Once ready, the following generates a React (`.tsx`) library which can be imported as a package to

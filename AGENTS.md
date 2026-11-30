@@ -76,6 +76,7 @@ files in `preview/`:
 
 `templates/shared.ts` holds what the generators share: the tokens each modifier moves (two modifiers moving one token is a `resolver` error), the guarded write & the build step.
 
+- `bun set-name "Acme UI"` (`templates/set-name.ts`) sets `name` in `system.resolver.json`. it must start w a letter; it lists packages left under the old name, w/o deleting them
 - the template ships named `design system name`, the placeholder: generating refuses it w one `resolver` error until `name` in `system.resolver.json` is changed. the preview & `bun check` don't mind it
 - `packages/<target>/<name>/` is replaced whole on each run, & only if it holds the generator's `.generated` file. renaming the system leaves the old directory behind
 - a token or icon a template reads but the system doesn't resolve is a `contract` error, whichever generator runs: rename it in every template, or keep it
