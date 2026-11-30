@@ -1,4 +1,4 @@
-# `<template>` design system
+# Design System Template
 
 A design system template that generates UI libraries automatically.
 
@@ -18,93 +18,58 @@ bun install
 
 ## Usage
 
-The [AGENTS.md](./AGENTS.md) file holds context on how to use this library.
-
-In short:
-
-- User runs `bun dev`. This shows the preview on `http://localhost:3000`.
-- User & Agent hash out the design system.
-  - User prompts
-  - Agent writes `design-system/`
-- Once ready, user runs `bun gen:react`
-
-```mermaid
----
-config:
-    theme: dark
----
-sequenceDiagram
-    actor U as User
-    participant A as Agent
-    participant T as Shell
-
-    U->>T: bun dev
-    Note right of T: Preview @ localhost:3000
-
-    loop design phase
-        U->>A: 
-        A->>U: 
-        A->>T: write to design-system/
-    end
-
-    U->>T: bun gen:react
-    Note right of T: packages/react/<design_system>/
-    U->>T: bun gen:flutter
-    Note right of T: packages/flutter/<design_system>/
-    U->>T: bun gen:skills
-    Note right of T: packages/skills/<design_system>/
-```
-
-### Development
-
-Start the dev server & talk through what aesthetics you want:
-
 ```sh
-bun dev      # http://localhost:3000
-```
+# 1. pitch the aesthetics to an agent
 
-Set the name, if the agent doesn't set it for you:
+# 2. view the system
+bun dev
 
-```sh
-bun set-name "Acme UI"
-```
+# 3. name the system
+bun set-name your_design_system
 
-You'll need a name before generating the libraries.
+# 4. gen an agent skill
+bun gen:skills
 
----
-
-### React Library Generation
-
-Once ready, the following generates a React (`.tsx`) library which can be imported as a package to
-other projects.
-
-```sh
+# 5. gen a react library
 bun gen:react
 
-# packages/react/<your_design_system>/
+# 6. OPTIONAL: gen a flutter library
+bun gen:flutter
 ```
+
+### Structure
+
+The [AGENTS.md](./AGENTS.md) shows the agent which files to edit.
+
+High level: 
+
+```sh
+.
+├── # -- snip
+├── design-system/      # AGENT EDITS THIS: design system
+├── packages/           # where generated packages go
+├── preview/            # browser-based preview
+├── templates/          # where packages are generated from
+└── # -- snip
+```
+
+---
+
+### Consuming the React Library
 
 To consume the library, the two best ways would be to either publish it to a remote registry or to
 "pack" it in a local directory for adding to new projects.
 
 #### Option 1: Local Package
 
-To make the library accessible to other projects on the machine:
-
-> Note: Run this from **this** directory.
-
 ```sh
-(cd packages/react/<your_design_system> && bun pm pack --destination ~/.pkgs)
+# run from this directory
+(cd packages/react/your_design_system && bun pm pack --destination ~/.pkgs)
 
-# puts it at ~/.pkgs/<your_design_system>-<semver>.tgz
-```
+# puts it at ~/.pkgs/your_design_system-semver.tgz
 
-Then to use the library in another project:
-
-> Note: Run this from the directory of the **project which consumes the library**.
-
-```sh
-bun add ~/.pkgs/<your_design_system>-<semver>.tgz
+# run from the consuming project
+bun add ~/.pkgs/your_design_system-semver.tgz
 ```
 
 #### Option 2: Publish Package
@@ -119,15 +84,7 @@ bun add ~/.pkgs/<your_design_system>-<semver>.tgz
 
 ---
 
-### Flutter Library Generation
-
-If you use Flutter, the following generates a Dart/Flutter library with the design system:
-
-```sh
-bun gen:flutter
-
-# packages/flutter/<your_design_system>/
-```
+### Consuming the Flutter Library
 
 To consume the library, the simplest two ways would be to either use a direct path to the library
 or a git remote.
@@ -141,7 +98,7 @@ Update the `pubspec.yaml` of the consuming application to include the following:
 
 dependencies:
   acme_ui:
-    path: <path_to_design_system_repo>/packages/flutter/acme_ui
+    path: path_to_design_system_repo/packages/flutter/acme_ui
 
 # -- snip --
 ```
@@ -156,28 +113,23 @@ Update the `pubspec.yaml` of the consuming application to include the following:
 dependencies:
   acme_ui:
     git:
-      url: https://github.com/<owner>/<your_design_system>
+      url: https://github.com/owner/your_design_system
       path: packages/flutter/acme_ui
       ref: main   # or a tag like v1.0.0
 
 # -- snip --
 ```
 
-### Agent Skill Generation
+---
 
-The following generates an agent skill: the tokens, icons & fonts, with a short `SKILL.md` on how to
-use them.
+### Consuming the Agent Skill
 
-```sh
-bun gen:skills
-
-# packages/skills/<your_design_system>/
-```
+The skill contains the tokens, icons & fonts, with a short `SKILL.md` on how to use them.
 
 To use it, copy (or symlink) the directory into your agent's skills directory.
 
 ```sh
-cp -r packages/skills/ <your_agent_skills_directory>/<your_design_system>
+cp -r packages/skills/ agent_skills_directory/your_design_system
 ```
 
 ## Notable Details
