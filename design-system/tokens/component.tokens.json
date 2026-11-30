@@ -1,0 +1,58 @@
+{
+  "component": {
+    "button": {
+      "shadow": {
+        "$type": "shadow",
+        "$description": "under a filled button at rest",
+        "$value": {
+          "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 0, "unit": "px" },
+          "blur": { "value": 0, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      },
+      "shadow-hover": {
+        "$type": "shadow",
+        "$description": "under a filled button while hovered",
+        "$value": {
+          "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 0, "unit": "px" },
+          "blur": { "value": 0, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      },
+      "border-secondary": { "$type": "border", "$value": "{border.strong}", "$description": "the secondary button's border; its width is every button's" },
+      "hover-shift": { "$type": "dimension", "$value": { "value": 0, "unit": "px" }, "$description": "how far a filled button moves down while hovered (negative lifts it), & the other way while pressed" }
+    },
+    "card": {
+      "header-bg": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0 } },
+      "header-border": { "$type": "border", "$value": "{border.default}", "$description": "the rule under a card's header" }
+    },
+    "table": {
+      "header-bg": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0 } },
+      "header-text": { "$type": "color", "$value": "{color.text.muted}" }
+    },
+    "badge": {
+      "border-width": { "$type": "dimension", "$value": { "value": 0, "unit": "px" }, "$description": "a badge's outline, in its tone" },
+      "fill-opacity": { "$type": "number", "$value": 0.14, "$description": "how much of its tone a badge's fill is, 0 to 1" },
+      "padding-y": { "$type": "dimension", "$value": { "value": 0, "unit": "px" } }
+    },
+    "toast": {
+      "accent-width": { "$type": "dimension", "$value": { "value": 3, "unit": "px" }, "$description": "the stripe down a toast's leading edge, in its tone" }
+    },
+    "tab": {
+      "indicator-width": { "$type": "dimension", "$value": { "value": 2, "unit": "px" }, "$description": "the line under the selected tab" }
+    },
+    "calendar": {
+      "event-accent-width": { "$type": "dimension", "$value": { "value": 0, "unit": "px" }, "$description": "the stripe down the leading edge of an event in a month" },
+      "block-accent-width": { "$type": "dimension", "$value": { "value": 3, "unit": "px" }, "$description": "the same, of an event in a time grid" }
+    },
+    "chart": {
+      "stroke-width": { "$type": "dimension", "$value": { "value": 2, "unit": "px" }, "$description": "a line chart's line" },
+      "area-opacity": { "$type": "number", "$value": 0.1, "$description": "the wash under a line chart's line, 0 to 1" },
+      "round": { "$type": "number", "$value": 1, "$description": "0 squares the charts' line caps & joins; anything else rounds them" }
+    }
+  }
+}

@@ -7,6 +7,14 @@ import 'icon.dart';
 
 enum UiButtonKind { primary, secondary, quiet, warning, danger }
 
+// what a filled button casts & how far down it sits, by state: `component.button.hover-shift` while hovered, the
+// other way while pressed. no shift at all where the token is 0
+(List<BoxShadow>, double?) _raise(UiTokens ui, Set<WidgetState> states) {
+  final hover = states.contains(WidgetState.hovered), pressed = states.contains(WidgetState.pressed);
+  final shift = ui.componentButtonHoverShift;
+  return (hover && !pressed ? ui.componentButtonShadowHover : ui.componentButtonShadow, shift == 0 ? null : (pressed ? -shift : (hover ? shift : 0)));
+}
+
 /// a button in one of five kinds. `onPressed: null` disables it; `block` fills the width
 class UiButton extends StatelessWidget {
   const UiButton({super.key, required this.onPressed, this.kind = UiButtonKind.primary, this.block = false, required this.child});
@@ -18,7 +26,7 @@ class UiButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = Ui.of(context);
+    final ui = Ui.of(context), side = ui.componentButtonBorderSecondary;
     final (bg, fg) = switch (kind) {
       UiButtonKind.primary => (ui.colorAccentDefault, ui.colorTextOnAccent),
       UiButtonKind.secondary => (ui.colorBgSurface, ui.colorTextDefault),
@@ -32,14 +40,19 @@ class UiButton extends StatelessWidget {
       builder: (context, states) {
         final hover = states.contains(WidgetState.hovered);
         final fill = !hover ? bg : (kind == UiButtonKind.primary ? ui.colorAccentHover : uiMix(bg, ui.colorTextDefault, 0.14));
+        // a quiet button has no fill, so nothing to cast a shadow or lift
+        final (shadow, shift) = kind == UiButtonKind.quiet ? (null, null) : _raise(ui, states);
         return Opacity(
           opacity: onPressed == null ? uiDisabledOpacity : 1,
           child: UiBox(
             padding: EdgeInsets.symmetric(vertical: ui.space2, horizontal: ui.space4),
+            shift: shift,
             decoration: BoxDecoration(
               color: fill,
-              border: Border.all(color: kind == UiButtonKind.secondary ? ui.colorBorderStrong : fill.withValues(alpha: 0)),
+              // every kind is as wide a border as the secondary's, so they're one size
+              border: Border.fromBorderSide(kind == UiButtonKind.secondary ? side : side.copyWith(color: fill.withValues(alpha: 0))),
               borderRadius: BorderRadius.circular(ui.radiusMd),
+              boxShadow: shadow,
             ),
             child: DefaultTextStyle.merge(
               style: ui.textLabel.copyWith(color: fg),
@@ -76,17 +89,23 @@ class UiIconButton extends StatelessWidget {
       onPressed: onPressed,
       label: label,
       radius: radius,
-      builder: (context, states) => Opacity(
-        opacity: onPressed == null ? uiDisabledOpacity : 1,
-        child: UiBox(
-          padding: EdgeInsets.all((primary ? ui.space2 : ui.space1) + 1),
-          decoration: BoxDecoration(
-            color: !states.contains(WidgetState.hovered) ? bg : (primary ? ui.colorAccentHover : uiMix(bg, ui.colorTextDefault, 0.14)),
-            borderRadius: BorderRadius.circular(radius),
+      builder: (context, states) {
+        final (shadow, shift) = primary ? _raise(ui, states) : (null, null);
+        return Opacity(
+          opacity: onPressed == null ? uiDisabledOpacity : 1,
+          child: UiBox(
+            // the room a button's border takes, though this one draws none
+            padding: EdgeInsets.all((primary ? ui.space2 : ui.space1) + ui.componentButtonBorderSecondary.width),
+            shift: shift,
+            decoration: BoxDecoration(
+              color: !states.contains(WidgetState.hovered) ? bg : (primary ? ui.colorAccentHover : uiMix(bg, ui.colorTextDefault, 0.14)),
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: shadow,
+            ),
+            child: UiIcon(icon, color: primary ? ui.colorTextOnAccent : ui.colorTextMuted),
           ),
-          child: UiIcon(icon, color: primary ? ui.colorTextOnAccent : ui.colorTextMuted),
-        ),
-      ),
+        );
+      },
     );
   }
 }

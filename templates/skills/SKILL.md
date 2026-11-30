@@ -17,6 +17,7 @@ build UI in {{name}} from the files beside this one.
 rules:
 
 - every color, size, radius, shadow, font & duration is a token. prefer one that aliases another (`color.bg.canvas`) to the scale it aliases
+- `component.<name>.<slot>` is that component's own (`component.card.header-bg`): build one w its slots
 - web: copy `tokens.css` & read the vars. elsewhere: convert the values in `tokens.json`
 - icons by role, only these
 - a project depending on `{{react}}` (react) or `{{flutter}}` (flutter) has the components: use those

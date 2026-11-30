@@ -4,7 +4,8 @@
   "version": "2025.10",
   "sets": {
     "primitive": { "sources": [{ "$ref": "primitive.tokens.json" }] },
-    "semantic": { "sources": [{ "$ref": "semantic.tokens.json" }] }
+    "semantic": { "sources": [{ "$ref": "semantic.tokens.json" }] },
+    "component": { "sources": [{ "$ref": "component.tokens.json" }] }
   },
   "modifiers": {
     "theme": {
@@ -18,6 +19,7 @@
   "resolutionOrder": [
     { "$ref": "#/sets/primitive" },
     { "$ref": "#/sets/semantic" },
+    { "$ref": "#/sets/component" },
     { "$ref": "#/modifiers/theme" }
   ]
 }

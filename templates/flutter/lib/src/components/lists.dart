@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../tokens.g.dart';
@@ -69,7 +71,10 @@ class _UiTabsState extends State<UiTabs> {
                         padding: EdgeInsets.symmetric(vertical: ui.space2, horizontal: ui.space3),
                         decoration: BoxDecoration(
                           border: Border(
-                            bottom: BorderSide(width: 2, color: ui.colorAccentDefault.withValues(alpha: i == at ? 1 : 0)),
+                            bottom: BorderSide(
+                              width: math.max(0.0, ui.componentTabIndicatorWidth),
+                              color: ui.colorAccentDefault.withValues(alpha: i == at ? 1 : 0),
+                            ),
                           ),
                         ),
                         child: Text(item.label, style: ui.textLabel.copyWith(color: i == at ? ui.colorTextDefault : ui.colorTextMuted)),

@@ -13,12 +13,17 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = Ui.of(context);
+    final ui = Ui.of(context), outline = ui.componentBadgeBorderWidth;
     return Container(
       width: 32,
       height: 32,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: ui.colorAccentSubtle, shape: BoxShape.circle),
+      // outlined like a badge, when the system outlines those
+      decoration: BoxDecoration(
+        color: ui.colorAccentSubtle,
+        border: outline > 0 ? Border.all(color: ui.colorAccentDefault, width: outline) : null,
+        shape: BoxShape.circle,
+      ),
       child: Text(initials, style: ui.textLabel),
     );
   }
@@ -486,6 +491,7 @@ class _MessengerState extends State<_Messenger> {
                         color: me ? ui.colorAccentDefault : ui.colorBgSurface,
                         border: me ? null : Border.fromBorderSide(ui.borderDefault),
                         borderRadius: BorderRadius.circular(ui.radiusLg),
+                        boxShadow: me ? ui.componentButtonShadow : null,
                       ),
                       child: Text(text, style: TextStyle(color: me ? ui.colorTextOnAccent : null)),
                     ),

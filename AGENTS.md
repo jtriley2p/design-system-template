@@ -15,7 +15,15 @@ tokens are [dtcg 2025.10](https://www.designtokens.org/tr/2025.10/) json in `des
 - `system.resolver.json` — sets, modifiers (e.g. `theme`: light / dark) & their merge order
 - `primitive.tokens.json` — raw scales: palette, space, radius, font, motion
 - `semantic.tokens.json` — purpose-named tokens aliasing primitives; the light values
-- `dark.tokens.json` — overrides for `theme: dark`, the default context
+- `component.tokens.json` — `component.<name>.<slot>`: what one component reads beyond the semantic tokens (`component.card.header-bg`, `component.button.shadow`). the defaults are neutral
+- `dark.tokens.json` — overrides for `theme: dark`, the default context; it can move a component token too
+
+a new look is made here, not in `templates/`: override the `component.*` slots first. a look no token reaches is a new slot w a neutral default, read by both templates, never a literal in one.
+
+- "none" is a value, not an absence, as a token needs one in every context: a shadow w no offset & `alpha: 0`, a color w `alpha: 0`, a `0px` width
+- `color.bg.pattern`, `space.pattern.step`, `space.pattern.dot` — a dot grid over the canvas (`.ui-root`, `UiRoot` & the previews' frames): dots of radius `dot`, `step` apart. none while the color's alpha is `0`
+- `component.button.hover-shift` — how far down a filled button sits while hovered (negative lifts it), & the other way while pressed
+- `component.chart.round` — a number, as dtcg has no line cap type: `0` squares the charts' caps & joins, anything else rounds them
 
 rules the resolver enforces:
 
@@ -96,10 +104,12 @@ rules:
 
 - a component never imports its css or anything generated: the preview renders it straight from the template, w live tokens & icons
 - every element a component renders gets a `ui-` class; the reset in `base.css` keys on it
+- a typography var is a `font` shorthand, which has no letter-spacing: pair `font: var(--text-label)` w `letter-spacing: var(--text-label-letter-spacing)`, & a control's `font: inherit` w `letter-spacing: inherit`
+- a border is read whole (`border: var(--border-strong)`), never as a width or `-1px` that assumes one. a number token css needs as a keyword is read in a `@container style(--a-b-c: 0)` query
 - each modifier becomes a `data-<modifier>="<context>"` attribute that re-declares the tokens it moves. two modifiers w one attribute (`Theme A` & `theme-a`) is a `resolver` error, in `gen:react` & `gen:skills`
 - `dist/` is gitignored, here & for every generated library: after a clone, `bun gen:react` (or `bun run build` in the package) builds it
 
-the stylesheets are the contract between tokens & components. renaming or removing a token one reads is a `contract` error (in `bun check`, `bun gen:react` & on the page): rename the var there too, or keep the token.
+the stylesheets are the contract between tokens & components. renaming or removing a token one reads, in a `var()` or a `style()` query, is a `contract` error (in `bun check`, `bun gen:react` & on the page): rename the var there too, or keep the token.
 
 `ROLES` in the template's `Icon.tsx` lists the icon roles the components use; `DEMO_ROLES` in `preview/compositions.tsx`, the preview's own. one that resolves to no icon is a `contract` error too; a bad manifest entry or svg is an `icon` error.
 
@@ -129,6 +139,7 @@ rules:
 - the template keeps its own gitignored copy of `tokens.g.dart` & `icons.g.dart`, rewritten by `bun gen:flutter` & `bun dev:flutter`: w/o it the widgets don't compile. after a clone, run either once
 - each modifier becomes an enum & a parameter of `Ui`: `Ui(theme: UiTheme.light, child: …)` moves that modifier's tokens for everything inside & nests anywhere. `Ui(tokens:)` replaces them outright; `UiTokens.modifiers`, `defaults` & `within(modifier, context)` do the same by name
 - a widget in a route or overlay of its own keeps the tokens w `InheritedTheme.captureAll`
+- a dimension can be negative & flutter asserts on a negative width or padding: `math.max(0.0, …)` it there
 - widgets size the flutter way: tight constraints win. `UiStack`, `UiGrid`, the calendars & `UiTable` need a bounded width; a fixed-width one (`UiCard`, `UiToast`) fills a tight one
 - `dart format` (160 columns, from `analysis_options.yaml`) & `flutter analyze` w no issues, infos included
 

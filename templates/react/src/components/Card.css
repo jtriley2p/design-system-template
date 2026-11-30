@@ -16,8 +16,14 @@
   }
   .ui-card-header {
     justify-content: space-between;
-    border-bottom: var(--border-default);
+    /* the card's own corners, so a fill stays inside them */
+    border-bottom: var(--component-card-header-border);
+    border-radius: inherit;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--component-card-header-bg);
     font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
   }
   .ui-card-footer {
     justify-content: flex-end;

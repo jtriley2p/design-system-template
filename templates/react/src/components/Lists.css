@@ -1,17 +1,25 @@
 @layer ui {
   .ui-tablist {
+    position: relative;
     display: flex;
     gap: var(--space-1);
+  }
+  /* the rule the tabs sit on. it lies behind them, so the selected tab's line covers it whatever either's width */
+  .ui-tablist::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
     border-bottom: var(--border-default);
   }
   .ui-tab {
-    margin-bottom: -1px;
+    position: relative;
     padding: var(--space-2) var(--space-3);
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: var(--component-tab-indicator-width) solid transparent;
     background: none;
     color: var(--color-text-muted);
     font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
     cursor: pointer;
   }
   .ui-tab[aria-selected="true"] {
@@ -63,5 +71,6 @@
   .ui-accordion .ui-summary {
     padding: var(--space-2) var(--space-1);
     font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
   }
 }

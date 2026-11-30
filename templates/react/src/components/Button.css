@@ -3,22 +3,36 @@
   .ui-icon-btn {
     --_bg: var(--color-accent-default);
     --_fg: var(--color-text-on-accent);
+    --_shadow: var(--component-button-shadow);
+    --_lift: var(--component-button-shadow-hover);
+    --_shift: var(--component-button-hover-shift);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
     padding: var(--space-2) var(--space-4);
-    border: 1px solid transparent;
+    /* every kind is as wide a border as the secondary's, so they're one size */
+    border: var(--component-button-border-secondary);
+    border-color: transparent;
     border-radius: var(--radius-md);
     background: var(--_bg);
+    box-shadow: var(--_shadow);
     color: var(--_fg);
     font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
     cursor: pointer;
-    transition: background-color var(--motion-transition-default);
+    transition: background-color var(--motion-transition-default), box-shadow var(--motion-transition-default), translate var(--motion-transition-default);
   }
   .ui-btn:hover:not(:disabled),
   .ui-icon-btn:hover:not(:disabled) {
     background: color-mix(in oklch, var(--_bg), var(--color-text-default) 14%);
+    box-shadow: var(--_lift);
+    translate: 0 var(--_shift);
+  }
+  .ui-btn:active:not(:disabled),
+  .ui-icon-btn:active:not(:disabled) {
+    box-shadow: var(--_shadow);
+    translate: 0 calc(var(--_shift) * -1);
   }
   .ui-btn-primary:hover:not(:disabled),
   .ui-icon-btn-primary:hover:not(:disabled) {
@@ -27,12 +41,19 @@
   .ui-btn-secondary {
     --_bg: var(--color-bg-surface);
     --_fg: var(--color-text-default);
-    border-color: var(--color-border-strong);
+    border: var(--component-button-border-secondary);
   }
   .ui-btn-quiet,
   .ui-icon-btn {
     --_bg: transparent;
     --_fg: var(--color-text-default);
+  }
+  /* no fill, so nothing to cast a shadow or lift */
+  .ui-btn-quiet,
+  .ui-icon-btn:not(.ui-icon-btn-primary) {
+    --_shadow: none;
+    --_lift: none;
+    --_shift: 0px;
   }
   .ui-btn-warning {
     --_bg: var(--color-status-warning);

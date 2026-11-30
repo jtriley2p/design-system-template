@@ -31,7 +31,10 @@ class UiCard extends StatelessWidget {
           if (header case final header?)
             Container(
               padding: edge,
-              decoration: BoxDecoration(border: Border(bottom: ui.borderDefault)),
+              decoration: BoxDecoration(
+                color: ui.componentCardHeaderBg,
+                border: Border(bottom: ui.componentCardHeaderBorder),
+              ),
               child: DefaultTextStyle.merge(style: ui.textLabel, child: header),
             ),
           flush ? body : Padding(padding: EdgeInsets.all(ui.space4), child: body),

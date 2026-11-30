@@ -14,7 +14,10 @@
     cursor: not-allowed;
   }
   .ui-root {
-    background: var(--color-bg-canvas);
+    /* a dot grid over the canvas: color.bg.pattern has no alpha until a system wants one */
+    background-color: var(--color-bg-canvas);
+    background-image: radial-gradient(var(--color-bg-pattern) var(--space-pattern-dot), transparent var(--space-pattern-dot));
+    background-size: var(--space-pattern-step) var(--space-pattern-step);
     color: var(--color-text-default);
     font: var(--text-body);
     letter-spacing: var(--text-body-letter-spacing);

@@ -54,9 +54,13 @@ class _UiTableState extends State<UiTable> {
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         children: [
           TableRow(
-            decoration: BoxDecoration(border: Border(bottom: ui.borderStrong)),
+            decoration: BoxDecoration(
+              color: ui.componentTableHeaderBg,
+              border: Border(bottom: ui.borderStrong),
+            ),
             children: [
-              for (final (j, column) in widget.columns.indexed) cell(-1, j, Text(column.label, style: ui.textLabel.copyWith(color: ui.colorTextMuted))),
+              for (final (j, column) in widget.columns.indexed)
+                cell(-1, j, Text(column.label, style: ui.textLabel.copyWith(color: ui.componentTableHeaderText))),
             ],
           ),
           for (final (i, row) in widget.rows.indexed)

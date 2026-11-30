@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../icons.g.dart';
@@ -29,6 +31,8 @@ class UiToast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = Ui.of(context), color = _tone(ui, tone, ui.colorAccentDefault);
+    // the stripe takes the leading border's place, as wide as `component.toast.accent-width`
+    final edge = ui.borderDefault.width, stripe = math.max(0.0, ui.componentToastAccentWidth);
     final icon = switch (tone) {
       UiTone.warning => UiIcons.warning,
       UiTone.error => UiIcons.error,
@@ -42,9 +46,10 @@ class UiToast extends StatelessWidget {
         decoration: uiSurface(ui, radius: ui.radiusMd, shadow: ui.shadowMd),
         clipBehavior: Clip.antiAlias,
         child: Stack(
+          clipBehavior: Clip.none,
           children: [
             Padding(
-              padding: EdgeInsets.all(ui.space3).copyWith(left: ui.space3 + 2),
+              padding: EdgeInsets.all(ui.space3).copyWith(left: ui.space3 + math.max(0.0, stripe - edge)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: ui.space3,
@@ -70,7 +75,13 @@ class UiToast extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(left: 0, top: 0, bottom: 0, width: 2, child: ColoredBox(color: color)),
+            Positioned(
+              left: -edge,
+              top: -edge,
+              bottom: -edge,
+              width: stripe,
+              child: ColoredBox(color: color),
+            ),
           ],
         ),
       ),
@@ -87,11 +98,12 @@ class UiBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = Ui.of(context), color = _tone(ui, tone, ui.colorTextMuted);
+    final ui = Ui.of(context), color = _tone(ui, tone, ui.colorTextMuted), outline = ui.componentBadgeBorderWidth;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: ui.space2),
+      padding: EdgeInsets.symmetric(vertical: math.max(0.0, ui.componentBadgePaddingY), horizontal: ui.space2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: color.a * 0.14),
+        color: color.withValues(alpha: (color.a * ui.componentBadgeFillOpacity).clamp(0.0, 1.0)),
+        border: outline > 0 ? Border.all(color: color, width: outline) : null,
         borderRadius: BorderRadius.circular(ui.radiusFull),
       ),
       child: Row(

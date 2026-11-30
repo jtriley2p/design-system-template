@@ -62,7 +62,18 @@ BoxDecoration uiSurface(UiTokens ui, {double? radius, List<BoxShadow>? shadow}) 
 
 /// animates its decoration by the `motion.transition.default` token
 class UiBox extends StatelessWidget {
-  const UiBox({super.key, required this.decoration, this.padding, this.width, this.height, this.constraints, this.alignment, this.clip = false, this.child});
+  const UiBox({
+    super.key,
+    required this.decoration,
+    this.padding,
+    this.width,
+    this.height,
+    this.constraints,
+    this.alignment,
+    this.shift,
+    this.clip = false,
+    this.child,
+  });
 
   final BoxDecoration decoration;
   final EdgeInsetsGeometry? padding;
@@ -70,6 +81,9 @@ class UiBox extends StatelessWidget {
   final double? height;
   final BoxConstraints? constraints;
   final AlignmentGeometry? alignment;
+
+  /// how far down it sits off its own place, animated like the rest. null where it never moves
+  final double? shift;
   final bool clip;
   final Widget? child;
 
@@ -85,6 +99,10 @@ class UiBox extends StatelessWidget {
       height: height,
       constraints: constraints,
       alignment: alignment,
+      transform: switch (shift) {
+        final y? => Matrix4.translationValues(0, y, 0),
+        null => null,
+      },
       clipBehavior: clip ? Clip.antiAlias : Clip.none,
       child: child,
     );

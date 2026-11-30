@@ -132,18 +132,21 @@ class _Frame extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(border: Border.fromBorderSide(ui.borderDefault), borderRadius: BorderRadius.circular(ui.radiusLg)),
         clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final room = box.maxWidth - ui.space6 * 2;
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.all(ui.space6),
-              child: SizedBox(
-                width: room > minWidth ? room : minWidth,
-                child: Builder(builder: builder),
-              ),
-            );
-          },
+        // its own canvas, as each group has in the react preview: the dot grid, if the system has one, starts at its corner
+        child: UiRoot(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final room = box.maxWidth - ui.space6 * 2;
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.all(ui.space6),
+                child: SizedBox(
+                  width: room > minWidth ? room : minWidth,
+                  child: Builder(builder: builder),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

@@ -4,7 +4,8 @@
     "bg": {
       "canvas": { "$value": "{color.neutral.50}", "$description": "page background" },
       "surface": { "$value": "{color.white}", "$description": "cards, panels, inputs" },
-      "muted": { "$value": "{color.neutral.100}", "$description": "subtle fills, hover states" }
+      "muted": { "$value": "{color.neutral.100}", "$description": "subtle fills, hover states" },
+      "pattern": { "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0 }, "$description": "the canvas's dot grid; none while its alpha is 0" }
     },
     "text": {
       "default": { "$value": "{color.neutral.900}" },
@@ -27,6 +28,13 @@
       "warning": { "$value": "{color.amber.700}" }
     },
     "shadow": { "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.12 } }
+  },
+  "space": {
+    "$type": "dimension",
+    "pattern": {
+      "step": { "$value": { "value": 20, "unit": "px" }, "$description": "between the dots of the canvas's grid" },
+      "dot": { "$value": { "value": 1.25, "unit": "px" }, "$description": "a dot's radius" }
+    }
   },
   "text": {
     "$type": "typography",

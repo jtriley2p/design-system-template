@@ -7,7 +7,7 @@
     width: 20rem;
     padding: var(--space-3);
     border: var(--border-default);
-    border-left: 3px solid var(--_tone);
+    border-left: var(--component-toast-accent-width) solid var(--_tone);
     border-radius: var(--radius-md);
     background: var(--color-bg-surface);
     box-shadow: var(--shadow-md);
@@ -23,6 +23,7 @@
   .ui-toast-title {
     display: block;
     font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
   }
   .ui-toast-body {
     color: var(--color-text-muted);
@@ -33,9 +34,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    padding: 0 var(--space-2);
+    padding: var(--component-badge-padding-y) var(--space-2);
+    border: var(--component-badge-border-width) solid var(--_tone);
     border-radius: var(--radius-full);
-    background: color-mix(in oklch, var(--_tone) 14%, transparent);
+    background: color-mix(in oklch, var(--_tone) calc(var(--component-badge-fill-opacity) * 100%), transparent);
     font-size: var(--font-size-xs);
     white-space: nowrap;
   }

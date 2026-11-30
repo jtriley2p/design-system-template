@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../icons.g.dart';
@@ -125,6 +127,7 @@ class UiCalendar extends StatelessWidget {
     final ui = Ui.of(context), y = month.year, m = month.month, today = this.today ?? DateTime.now();
     final lead = DateTime(y, m, 1).weekday % 7, cells = ((lead + DateTime(y, m + 1, 0).day) / 7).ceil() * 7;
     final days = [for (var i = 0; i < cells; i++) DateTime(y, m, i + 1 - lead)];
+    final stripe = ui.componentCalendarEventAccentWidth;
     Widget day(DateTime d) {
       final out = d.month != m, picked = _same(d, value), list = out ? const <UiCalEvent>[] : _on(events, d);
       return _Day(
@@ -145,7 +148,15 @@ class UiCalendar extends StatelessWidget {
             for (final e in list.take(2))
               Container(
                 padding: EdgeInsets.symmetric(horizontal: ui.space1),
-                decoration: BoxDecoration(color: picked ? ui.colorBgSurface : ui.colorAccentSubtle, borderRadius: BorderRadius.circular(ui.radiusSm)),
+                decoration: BoxDecoration(
+                  color: picked ? ui.colorBgSurface : ui.colorAccentSubtle,
+                  border: stripe > 0
+                      ? Border(
+                          left: BorderSide(color: ui.colorAccentDefault, width: stripe),
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(ui.radiusSm),
+                ),
                 child: Text(
                   e.title,
                   maxLines: 1,
@@ -230,7 +241,9 @@ class UiTimeGrid extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(ui.space1, 2, ui.space1, 2),
             decoration: BoxDecoration(
               color: ui.colorAccentSubtle,
-              border: Border(left: BorderSide(color: ui.colorAccentDefault, width: 3)),
+              border: Border(
+                left: BorderSide(color: ui.colorAccentDefault, width: math.max(0.0, ui.componentCalendarBlockAccentWidth)),
+              ),
             ),
             // a short block cuts its text off rather than overflow
             child: SingleChildScrollView(

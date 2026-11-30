@@ -9,6 +9,7 @@
     margin-bottom: var(--space-2);
     padding-left: var(--space-1);
     font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
   }
   .ui-month {
     display: grid;
@@ -35,6 +36,7 @@
     background: none;
     color: inherit;
     font: inherit;
+    letter-spacing: inherit;
     text-align: left;
     cursor: pointer;
   }
@@ -70,6 +72,7 @@
   }
   .ui-ev {
     padding: 0 var(--space-1);
+    border-left: var(--component-calendar-event-accent-width) solid var(--color-accent-default);
   }
   .ui-day[aria-pressed="true"] .ui-ev {
     background: var(--color-bg-surface);
@@ -116,7 +119,7 @@
     display: grid;
     align-content: start;
     padding: 2px var(--space-1);
-    border-left: 3px solid var(--color-accent-default);
+    border-left: var(--component-calendar-block-accent-width) solid var(--color-accent-default);
   }
   .ui-block span {
     color: var(--color-text-muted);

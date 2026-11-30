@@ -113,10 +113,10 @@ export function cssVars(tokens: Token[]): [name: string, value: string][] {
   return out
 }
 
-/** vars a stylesheet reads that no token provides. `--_x` are the sheet's own locals. */
+/** vars a stylesheet reads, in a `var()` or a `style()` query, that no token provides. `--_x` are the sheet's own locals. */
 export function contract(css: string, vars: [string, string][], at: string): Err[] {
   const have = new Set(vars.map(v => v[0]))
-  const need = new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map(m => m[1]!))
+  const need = new Set([...css.matchAll(/\b(?:var|style)\(\s*(--[\w-]+)/g)].map(m => m[1]!))
   return [...need].filter(n => !n.startsWith("--_") && !have.has(n)).map(n => ({ code: "contract", at, msg: `no token resolves to ${n}` }))
 }
 

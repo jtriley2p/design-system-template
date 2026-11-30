@@ -33,13 +33,13 @@
   .ui-chart .ui-line {
     fill: none;
     stroke: var(--color-accent-default);
-    stroke-width: 2;
+    stroke-width: var(--component-chart-stroke-width);
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .ui-chart .ui-area {
     fill: var(--color-accent-default);
-    opacity: 0.1;
+    opacity: var(--component-chart-area-opacity);
   }
   .ui-chart .ui-dot,
   .ui-chart .ui-node {
@@ -73,5 +73,15 @@
   .ui-chart .ui-meter {
     stroke: var(--color-accent-default);
     stroke-linecap: round;
+  }
+  /* component.chart.round is a number, & css has no keyword for one: 0 squares the caps & joins */
+  @container style(--component-chart-round: 0) {
+    .ui-chart .ui-line {
+      stroke-linecap: butt;
+      stroke-linejoin: miter;
+    }
+    .ui-chart .ui-meter {
+      stroke-linecap: butt;
+    }
   }
 }

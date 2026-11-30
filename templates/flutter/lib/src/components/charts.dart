@@ -86,12 +86,14 @@ class _Pen {
   final TextStyle font;
 
   Paint fill(Color color) => Paint()..color = color;
+
+  /// its caps & joins are round, or square where `component.chart.round` is 0
   Paint stroke(Color color, [double width = 1]) => Paint()
     ..color = color
     ..style = PaintingStyle.stroke
     ..strokeWidth = width
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round;
+    ..strokeCap = ui.componentChartRound == 0 ? StrokeCap.butt : StrokeCap.round
+    ..strokeJoin = ui.componentChartRound == 0 ? StrokeJoin.miter : StrokeJoin.round;
 
   /// text w its baseline at `at`, or its middle w `middle`. `anchor` 0 starts it there, 0.5 centers it, 1 ends it
   void text(String text, Offset at, {double anchor = 0, bool middle = false, bool value = false}) {
@@ -198,8 +200,8 @@ class UiLineChart extends StatelessWidget {
         ..lineTo(at(n - 1).dx, y(0))
         ..lineTo(_l, y(0))
         ..close();
-      pen.canvas.drawPath(area, pen.fill(ui.colorAccentDefault.withValues(alpha: 0.1)));
-      pen.canvas.drawPath(line, pen.stroke(ui.colorAccentDefault, 2));
+      pen.canvas.drawPath(area, pen.fill(ui.colorAccentDefault.withValues(alpha: (ui.colorAccentDefault.a * ui.componentChartAreaOpacity).clamp(0.0, 1.0))));
+      pen.canvas.drawPath(line, pen.stroke(ui.colorAccentDefault, math.max(0.0, ui.componentChartStrokeWidth)));
       pen.dot(at(n - 1), 5, ui.colorAccentDefault);
       pen.text(format(data[n - 1].$2), at(n - 1) + const Offset(9, 0), middle: true, value: true);
       for (var i = 0; i < n; i++) {

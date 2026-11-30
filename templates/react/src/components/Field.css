@@ -8,6 +8,7 @@
   }
   .ui-field-label {
     font: var(--text-label);
+    letter-spacing: var(--text-label-letter-spacing);
   }
   .ui-field-hint {
     color: var(--_tone);
@@ -25,6 +26,7 @@
     background: var(--color-bg-surface);
     color: var(--color-text-default);
     font: var(--text-body);
+    letter-spacing: var(--text-body-letter-spacing);
   }
   textarea.ui-input {
     resize: vertical;
@@ -63,5 +65,6 @@
     background: none;
     color: inherit;
     font: inherit;
+    letter-spacing: inherit;
   }
 }
