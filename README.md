@@ -55,19 +55,23 @@ sequenceDiagram
     Note right of T: packages/skills/<design_system>/
 ```
 
-Start the development server:
+### Development
+
+Start the dev server & talk through what aesthetics you want:
 
 ```sh
 bun dev      # http://localhost:3000
 ```
 
-Open `http://localhost:3000` and talk through design details with your coding agent of choice.
-
-> Note: **You have to give it a name before generating the libraries!**
+Set the name, if the agent doesn't set it for you:
 
 ```sh
 bun set-name "Acme UI"
 ```
+
+You'll need a name before generating the libraries.
+
+---
 
 ### React Library Generation
 
@@ -83,23 +87,16 @@ bun gen:react
 To consume the library, the two best ways would be to either publish it to a remote registry or to
 "pack" it in a local directory for adding to new projects.
 
-> Note: We'll use `acme-ui` as the UI library name for these examples.
-
 #### Option 1: Local Package
-
-First, decide what package directory to use.
-
-> Note: We'll use `~/.pkgs/` as the packages' directories for this example.
-
 
 To make the library accessible to other projects on the machine:
 
 > Note: Run this from **this** directory.
 
 ```sh
-(cd packages/react/acme-ui && bun pm pack --destination ~/.pkgs)
+(cd packages/react/<your_design_system> && bun pm pack --destination ~/.pkgs)
 
-# puts it at ~/.pkgs/acme-ui-<semver>.tgz
+# puts it at ~/.pkgs/<your_design_system>-<semver>.tgz
 ```
 
 Then to use the library in another project:
@@ -107,9 +104,7 @@ Then to use the library in another project:
 > Note: Run this from the directory of the **project which consumes the library**.
 
 ```sh
-bun add ~/.pkgs/acme-ui-0.0.0.tgz
-
-# where 0.0.0 is the semver number, it may vary!!
+bun add ~/.pkgs/<your_design_system>-<semver>.tgz
 ```
 
 #### Option 2: Publish Package
@@ -121,6 +116,8 @@ bun add ~/.pkgs/acme-ui-0.0.0.tgz
 # run it for real
 (cd packages/react/acme-ui && bun publish)
 ```
+
+---
 
 ### Flutter Library Generation
 
@@ -139,14 +136,12 @@ or a git remote.
 
 Update the `pubspec.yaml` of the consuming application to include the following:
 
-> Note: `$PATH_TO_THIS_REPO` refers to **this** design template's directory.
-
 ```yaml
 # -- snip --
 
 dependencies:
   acme_ui:
-    path: $PATH_TO_THIS_REPO/packages/flutter/acme_ui
+    path: <path_to_design_system_repo>/packages/flutter/acme_ui
 
 # -- snip --
 ```
@@ -161,7 +156,7 @@ Update the `pubspec.yaml` of the consuming application to include the following:
 dependencies:
   acme_ui:
     git:
-      url: https://github.com/$OWNER/$REPO
+      url: https://github.com/<owner>/<your_design_system>
       path: packages/flutter/acme_ui
       ref: main   # or a tag like v1.0.0
 
@@ -179,8 +174,11 @@ bun gen:skills
 # packages/skills/<your_design_system>/
 ```
 
-To use it, copy (or symlink) the directory into your agent's skills directory, e.g.
-`~/.claude/skills/acme-ui/`.
+To use it, copy (or symlink) the directory into your agent's skills directory.
+
+```sh
+cp -r packages/skills/ <your_agent_skills_directory>/<your_design_system>
+```
 
 ## Notable Details
 
@@ -192,6 +190,4 @@ Custom icons can be plugged! We use [lucide](https://lucide.dev) icons by defaul
 - [`design-system/assets/icons/`](./design-system/assets/icons/) holds the SVG's
 - [`design-system/assets/icons.json`](./design-system/assets/icons.json) holds the manifest.
 
-Custom fonts go in `design-system/assets/fonts/`, named `<Family>[-<weight>][-italic].<ext>` (`Inter-700.woff2`),
-or `<Family>-<min>-<max>[-italic].<ext>` for a variable font (`Inter-100-900.woff2`),
-& are named by a `fontFamily` token. Both generated libraries bundle them; Flutter needs a `.ttf` or `.otf` of each face.
+Custom fonts can be plugged as well! Fonts go here: `design-system/assets/fonts/`
